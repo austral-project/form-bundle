@@ -14,6 +14,7 @@ namespace Austral\FormBundle\Tests\Field;
 use Austral\FormBundle\Field\WysiwygField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 
 final class WysiwygFieldTest extends TestCase
 {
@@ -30,5 +31,46 @@ final class WysiwygFieldTest extends TestCase
     self::assertSame([['style', ['bold']]], $config['toolbar']);
     self::assertTrue($config['autoLink']);
     self::assertSame('austral-picto-bold', $config['icons']['bold']);
+  }
+
+  public function testNoTagStylesByDefault(): void
+  {
+    $json = WysiwygField::create('content')->getSymfonyOptions()['attr']['data-wysiwyg-options'];
+    $config = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+
+    self::assertStringNotContainsString('"tagStyles"', $json);
+    self::assertArrayNotHasKey('tagStyles', $config);
+    self::assertSame(250, $config['minHeight']);
+    self::assertTrue($config['autoLink']);
+    self::assertSame('austral-picto-bold', $config['icons']['bold']);
+    self::assertSame(['actions', ['undo', 'redo']], $config['toolbar'][0]);
+    self::assertSame(['link' => ['austral-links', 'unlink']], $config['popover']);
+  }
+
+  public function testEmptyTagStylesAreLeftOut(): void
+  {
+    $json = WysiwygField::create('content', ['wysiwyg_options' => ['tagStyles' => []]])->getSymfonyOptions()['attr']['data-wysiwyg-options'];
+
+    self::assertStringNotContainsString('"tagStyles"', $json);
+    self::assertArrayNotHasKey('tagStyles', json_decode($json, true, 512, \JSON_THROW_ON_ERROR));
+  }
+
+  public function testTagStylesAreGivenAsAnObject(): void
+  {
+    $json = WysiwygField::create('content', ['wysiwyg_options' => ['tagStyles' => ['p|div' => 'text-align|margin']]])->getSymfonyOptions()['attr']['data-wysiwyg-options'];
+    $config = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
+
+    self::assertStringContainsString('"tagStyles":{"p|div":"text-align|margin"}', $json);
+    self::assertSame(['p|div' => 'text-align|margin'], $config['tagStyles']);
+    self::assertInstanceOf(\stdClass::class, json_decode($json, false, 512, \JSON_THROW_ON_ERROR)->tagStyles);
+    self::assertSame(250, $config['minHeight']);
+    self::assertTrue($config['autoLink']);
+  }
+
+  public function testTagStylesMustBeAnArray(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+
+    WysiwygField::create('content', ['wysiwyg_options' => ['tagStyles' => 'color']]);
   }
 }

@@ -22,6 +22,7 @@ correspondence between the 3.x API and the 4.0 API.
 - Events `FormEvents::CONFIGURE_BEFORE`, `CONFIGURE_AFTER`, `FIELD_BUILD`, `SUBMIT`, `SAVE_BEFORE`, `SAVE_AFTER`, dispatched to the sub-forms without relay.
 - `CollectionEmbedField`: option `entry.mapper`, variants (`addVariant()`, `setVariants()`), position of each entry in `form.vars.austral_entry.sortable`.
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
+- `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
 - Minimal theme `@AustralForm/form/austral_layout.html.twig`.
 - Unit, integration and rendering tests, `ContainerTest`.
