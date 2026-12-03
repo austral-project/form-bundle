@@ -18,7 +18,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Austral Wysiwyg Field.
  *
  * Textarea enhanced by the editor of the admin: "wysiwyg_options" is its configuration (camelCase, as the
- * editor names it), given as JSON in data-wysiwyg-options.
+ * editor names it), given as JSON in data-wysiwyg-options. "tagStyles" lists the CSS properties allowed per tag,
+ * added to the defaults of the editor (e.g. 'tagStyles' => ['p|div' => 'background-color']).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -82,12 +83,14 @@ final class WysiwygField extends Field
           'outdent' => 'austral-picto-indent-less',
           'indent' => 'austral-picto-indent-more',
         ],
+        'tagStyles' => [],
       ])
         ->setAllowedTypes('minHeight', ['null', 'int'])
         ->setAllowedTypes('toolbar', 'array')
         ->setAllowedTypes('popover', 'array')
         ->setAllowedTypes('autoLink', 'bool')
-        ->setAllowedTypes('icons', 'array');
+        ->setAllowedTypes('icons', 'array')
+        ->setAllowedTypes('tagStyles', 'array');
     });
   }
 
@@ -98,7 +101,13 @@ final class WysiwygField extends Field
   {
     $options = parent::getSymfonyOptions();
     $options['attr']['data-wysiwyg'] = true;
-    $options['attr']['data-wysiwyg-options'] = json_encode($this->options['wysiwyg_options'], \JSON_THROW_ON_ERROR);
+    $wysiwygOptions = $this->options['wysiwyg_options'];
+    // An empty PHP array is a JSON list ([]): without tagStyles, the editor keeps its defaults.
+    if ([] === $wysiwygOptions['tagStyles'])
+    {
+      unset($wysiwygOptions['tagStyles']);
+    }
+    $options['attr']['data-wysiwyg-options'] = json_encode($wysiwygOptions, \JSON_THROW_ON_ERROR);
 
     return $options;
   }
