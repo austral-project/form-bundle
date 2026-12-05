@@ -17,8 +17,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Austral Switch Field.
  *
- * A checkbox shown as a switch (or as a checkbox: "appearance", replaces the 3.x CheckboxField). Its title,
- * summary, pictos and colors are exposed as form.vars.austral.widget; the colors as CSS variables in "style".
+ * A checkbox shown as a switch (or as a checkbox: "appearance", replaces the 3.x CheckboxField). Its appearance
+ * and its colors are exposed as form.vars.austral.widget; the colors as CSS variables in "style".
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -51,25 +51,16 @@ final class SwitchField extends Field
     parent::configureOptions($resolver);
     $resolver->setDefaults([
       'appearance' => self::APPEARANCE_SWITCH,
-      'title' => null,
-      'summary' => null,
     ]);
-    $resolver->setAllowedValues('appearance', [self::APPEARANCE_SWITCH, self::APPEARANCE_CHECKBOX])
-      ->setAllowedTypes('title', ['null', 'string'])
-      ->setAllowedTypes('summary', ['null', 'string']);
-    $resolver->setOptions('pictos', static function (OptionsResolver $pictos): void {
-      $pictos->setDefaults(['enabled' => null, 'disabled' => null])
-        ->setAllowedTypes('enabled', ['null', 'string'])
-        ->setAllowedTypes('disabled', ['null', 'string']);
-    });
+    $resolver->setAllowedValues('appearance', [self::APPEARANCE_SWITCH, self::APPEARANCE_CHECKBOX]);
 
     $resolver->setOptions('button_colors', static function (OptionsResolver $colors): void {
-      $colors->setDefaults(['enabled' => 'var(--color-white-force)', 'disabled' => 'var(--color-white-force)'])
+      $colors->setDefaults(['enabled' => null, 'disabled' => null])
         ->setAllowedTypes('enabled', ['null', 'string'])
         ->setAllowedTypes('disabled', ['null', 'string']);
     });
     $resolver->setOptions('background_colors', static function (OptionsResolver $colors): void {
-      $colors->setDefaults(['enabled' => 'var(--color-green-40)', 'disabled' => 'var(--color-main-40)'])
+      $colors->setDefaults(['enabled' => null, 'disabled' => null])
         ->setAllowedTypes('enabled', ['null', 'string'])
         ->setAllowedTypes('disabled', ['null', 'string']);
     });
@@ -87,20 +78,26 @@ final class SwitchField extends Field
   }
 
   /**
-   * CSS variables of the colors, as in 3.x (the admin theme reads --switch-button-color-* and --switch-fond-color-*).
+   * Colors of the switch, as variables of the theme of the toggle of design-bundle (_choice.scss): button_colors is the
+   * color of the indicator, background_colors the background; enabled when it is on (checked), disabled when it is
+   * off. Without color, the values of the theme.
    *
    * @return string
    */
   public function getStyle(): string
   {
+    $variables = [
+      'button_colors' => ['enabled' => '--form-toggle-indicator-color-checked', 'disabled' => '--form-toggle-indicator-color'],
+      'background_colors' => ['enabled' => '--form-toggle-background-color-checked', 'disabled' => '--form-toggle-background-color'],
+    ];
     $styles = [];
-    foreach (['button_colors' => 'button', 'background_colors' => 'fond'] as $option => $variable)
+    foreach ($variables as $option => $states)
     {
-      foreach ($this->options[$option] as $state => $color)
+      foreach ($states as $state => $variable)
       {
-        if (null !== $color)
+        if (null !== $this->options[$option][$state])
         {
-          $styles[] = "--switch-{$variable}-color-{$state}:{$color};";
+          $styles[] = "{$variable}: {$this->options[$option][$state]};";
         }
       }
     }
@@ -115,9 +112,6 @@ final class SwitchField extends Field
   {
     return [
       'appearance' => $this->options['appearance'],
-      'title' => $this->options['title'],
-      'summary' => $this->options['summary'],
-      'pictos' => $this->options['pictos'],
       'style' => $this->getStyle(),
     ];
   }

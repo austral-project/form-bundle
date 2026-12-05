@@ -19,10 +19,10 @@ use function Symfony\Component\String\u;
 /**
  * Austral Choice Field.
  *
- * Radios (checkboxes with "multiple"), each choice with its own CSS styles. A choice is a value, or
- * ['value' => mixed, 'styles' => list<string>]; without styles, "choices_styles" applies, otherwise the
- * green (true) or main (any other value) styles. The styles are exposed as form.vars.austral.widget.styles,
- * by label.
+ * Radios (checkboxes with "multiple"), each choice with its own colors. A choice is a value, or
+ * ['value' => mixed, 'colors' => array]; without colors, "choices_colors" applies, otherwise the colors of the
+ * theme. Colors: backgroundHighlight (background of the choice checked), color, colorHover, colorChecked (label).
+ * The colors are exposed as form.vars.austral.widget.colors, by label (only the choices with colors).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -32,13 +32,18 @@ final class ChoiceField extends Field
   public const string DIRECTION_VERTICAL = 'vertical';
 
   /**
+   * Colors of a choice, as the options of the switcher of design-bundle (data-choice-options).
+   */
+  public const array COLORS = ['backgroundHighlight', 'color', 'colorHover', 'colorChecked'];
+
+  /**
    * @var class-string|null
    */
   protected ?string $symfonyType = ChoiceType::class;
 
   /**
    * @param string                  $name
-   * @param array<array-key, mixed> $choices Label => value, or label => ['value' => mixed, 'styles' => list<string>]
+   * @param array<array-key, mixed> $choices Label => value, or label => ['value' => mixed, 'colors' => array<string, string>]
    * @param array<string, mixed>    $options
    */
   public function __construct(string $name, array $choices, array $options = [])
@@ -68,15 +73,14 @@ final class ChoiceField extends Field
       'choices' => [],
       'multiple' => false,
       'direction' => self::DIRECTION_HORIZONTAL,
-      'choice_style' => 'full',
-      'choices_styles' => [],
     ]);
 
     $resolver->setAllowedTypes('choices', 'array')
       ->setAllowedTypes('multiple', 'bool')
-      ->setAllowedValues('direction', [self::DIRECTION_HORIZONTAL, self::DIRECTION_VERTICAL])
-      ->setAllowedTypes('choice_style', ['null', 'string'])
-      ->setAllowedTypes('choices_styles', 'string[]');
+      ->setAllowedValues('direction', [self::DIRECTION_HORIZONTAL, self::DIRECTION_VERTICAL]);
+    $resolver->setOptions('choices_colors', static function (OptionsResolver $colors): void {
+      self::configureColors($colors);
+    });
 
     $resolver->setNormalizer('choices', static function ($options, array $choices): array {
       $normalized = [];
@@ -86,11 +90,13 @@ final class ChoiceField extends Field
         {
           $choice = ['value' => $choice];
         }
-        if ($unknown = array_diff(array_keys($choice), ['value', 'styles']))
+        if ($unknown = array_diff(array_keys($choice), ['value', 'colors']))
         {
           throw new \InvalidArgumentException(\sprintf('Unknown keys "%s" in the choice "%s".', implode('", "', $unknown), $label));
         }
-        $normalized[$label] = ['value' => $choice['value'] ?? null, 'styles' => $choice['styles'] ?? []];
+        $colors = new OptionsResolver();
+        self::configureColors($colors);
+        $normalized[$label] = ['value' => $choice['value'] ?? null, 'colors' => $colors->resolve($choice['colors'] ?? [])];
       }
 
       return $normalized;
@@ -106,17 +112,31 @@ final class ChoiceField extends Field
   }
 
   /**
-   * @return array<array-key, list<string>> Label => CSS styles
+   * Colors of the choices: those of the choice, else those of choices_colors; the choices without color are left out.
+   *
+   * @return array<array-key, array<string, string>> Label => colors
    */
-  public function getStylesByChoices(): array
+  public function getColorsByChoices(): array
   {
-    $styles = [];
+    $colors = [];
     foreach ($this->options['choices'] as $label => $choice)
     {
-      $styles[$label] = $choice['styles'] ?: ($this->options['choices_styles'] ?: self::defaultStyles($choice['value']));
+      $choiceColors = [];
+      foreach (self::COLORS as $key)
+      {
+        $color = $choice['colors'][$key] ?? $this->options['choices_colors'][$key];
+        if (null !== $color)
+        {
+          $choiceColors[$key] = $color;
+        }
+      }
+      if ([] !== $choiceColors)
+      {
+        $colors[$label] = $choiceColors;
+      }
     }
 
-    return $styles;
+    return $colors;
   }
 
   /**
@@ -148,24 +168,22 @@ final class ChoiceField extends Field
     return [
       'multiple' => $this->options['multiple'],
       'direction' => $this->options['direction'],
-      'choice_style' => $this->options['choice_style'],
-      'styles' => $this->getStylesByChoices(),
+      'colors' => $this->getColorsByChoices(),
     ];
   }
 
   /**
-   * @param mixed $value
+   * Options of the colors of a choice: CSS colors, null for the color of the theme.
    *
-   * @return list<string>
+   * @param OptionsResolver $resolver
+   *
+   * @return void
    */
-  private static function defaultStyles(mixed $value): array
+  private static function configureColors(OptionsResolver $resolver): void
   {
-    $color = true === $value ? 'green' : 'main';
-
-    return [
-      "--element-choice-current-background:var(--color-{$color}-20)",
-      "--element-choice-current-color:var(--color-{$color}-100)",
-      "--element-choice-hover-color:var(--color-{$color}-100)",
-    ];
+    foreach (self::COLORS as $key)
+    {
+      $resolver->setDefault($key, null)->setAllowedTypes($key, ['null', 'string']);
+    }
   }
 }

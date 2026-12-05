@@ -18,14 +18,26 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Austral Date Field (the 3.x DatePicker).
  *
- * DateType as a single text input, with the date picker of the admin: "datepicker_options" is its
- * configuration (camelCase, as the picker names it), given as JSON in data-datepicker-options. Its format
- * follows "date_format" (ICU, dd/MM/yyyy) unless given.
+ * DateType as a single text input, with the date picker of design-bundle (datepicker.js): "datepicker_options" is its
+ * configuration, given as JSON in data-datepicker-options (language: texts, en or fr; locale: format of the value;
+ * dateLimitMin / dateLimitMax: first and last dates, yyyy-MM-dd, dd/MM/yyyy or "now"; visible: panel always open).
+ * "date_format" (ICU) is dd/MM/yyyy or yyyy-MM-dd; the locale of the picker follows it unless given.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 final class DateField extends Field
 {
+  /**
+   * Formats of the date (ICU) and the locale which writes them in the input (datepicker.js of design-bundle writes the
+   * short date of its locale and reads dd/MM/yyyy and yyyy-MM-dd).
+   *
+   * @var array<string, string>
+   */
+  public const array LOCALES = [
+    'dd/MM/yyyy' => 'en-GB',
+    'yyyy-MM-dd' => 'sv-SE',
+  ];
+
   /**
    * @var class-string|null
    */
@@ -53,33 +65,20 @@ final class DateField extends Field
       'date_format' => 'dd/MM/yyyy',
     ]);
     $resolver->setAllowedTypes('date_format', 'string');
+    $resolver->setAllowedValues('date_format', array_keys(self::LOCALES));
     $resolver->setOptions('datepicker_options', static function (OptionsResolver $picker, Options $parent): void {
       $picker->setDefaults([
-        'showWeek' => false,
-        'todayBtn' => true,
-        'clearBtn' => true,
-        'calendarWeeks' => false,
-        'autohide' => true,
-        'weekStart' => 1,
-        'minDate' => null,
-        'maxDate' => null,
         'language' => 'en',
-        'format' => str_replace('MM', 'mm', $parent['date_format']),
-        'datesDisabled' => [],
-        'daysOfWeekDisabled' => [],
+        'locale' => self::LOCALES[$parent['date_format']] ?? 'en-GB',
+        'dateLimitMin' => null,
+        'dateLimitMax' => null,
+        'visible' => false,
       ])
-        ->setAllowedTypes('showWeek', 'bool')
-        ->setAllowedTypes('todayBtn', 'bool')
-        ->setAllowedTypes('clearBtn', 'bool')
-        ->setAllowedTypes('calendarWeeks', 'bool')
-        ->setAllowedTypes('autohide', 'bool')
-        ->setAllowedTypes('weekStart', 'int')
-        ->setAllowedTypes('minDate', ['null', 'string', 'int'])
-        ->setAllowedTypes('maxDate', ['null', 'string', 'int'])
-        ->setAllowedTypes('language', ['null', 'string'])
-        ->setAllowedTypes('format', 'string')
-        ->setAllowedTypes('datesDisabled', 'array')
-        ->setAllowedTypes('daysOfWeekDisabled', 'array');
+        ->setAllowedTypes('language', 'string')
+        ->setAllowedTypes('locale', 'string')
+        ->setAllowedTypes('dateLimitMin', ['null', 'string'])
+        ->setAllowedTypes('dateLimitMax', ['null', 'string'])
+        ->setAllowedTypes('visible', 'bool');
     });
   }
 

@@ -59,7 +59,7 @@ $mapper = $mapperFactory->create('form_austral', Page::class, $page, function (F
         ->addGroup('dates')
             ->setDirection(Group::DIRECTION_ROW)
             ->add(Field\DateField::create('publishedAt'))
-            ->add(Field\SwitchField::create('isPublished', ['title' => 'fields.isPublished.title']))
+            ->add(Field\SwitchField::create('isPublished'))
             ->end()
         ->end();
 
@@ -97,12 +97,12 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `TextareaField` | `TextareaType` | height: `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` |
 | `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor |
 | `NumberField` | `NumberType`, `IntegerType` | option `integer` |
-| `SwitchField` | `CheckboxType` | `title`, `summary`, `pictos`, colors; `appearance`: switch or checkbox |
-| `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes, styles by choice |
+| `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
+| `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes, colors by choice |
 | `SelectField` | `ChoiceType`, `EnumType` | Choices.js (`select_options`), tags, option `enum` |
 | `EntityField` | `EntityType` | `entity_class`, `query_builder`, `choice_label` |
 | `DateField` | `DateType` | single text input, date picker |
-| `TimeField` | `TimeType` | single text input, clock picker |
+| `TimeField` | `TimeType` | single text input, timepicker |
 | `ColorField` | `TextType` | color picker |
 | `PasswordField` | `RepeatedType`, `PasswordType` | `repeat`, `match` (Regex) |
 | `UploadField` | `FileType` | size, MIME types, image sizes, croppers |
@@ -183,7 +183,7 @@ display order.
 | `id` | all | unique on the page: the id of the form view, then the id of the node (`form_austral-fieldset-content`, `form_austral_items_0-fieldset-item`, `form_austral_items___name__-fieldset-item` in a prototype) |
 | `name`, `label`, `attr` | fieldset, group, modal | |
 | `children` | fieldset, group, modal, variants | names of the fields (render them with `form_row(form[name])`) or nodes |
-| `position`, `collapse`, `show_label`, `label_parameters` | fieldset | `label_parameters` are computed with the data of the form (of the entry) |
+| `position`, `theme`, `collapse`, `show_label`, `label_parameters` | fieldset | `label_parameters` are computed with the data of the form (of the entry) |
 | `direction`, `size`, `style` | group | CSS classes |
 | `fieldname`, `modal`, `button` | modal | `button`: `label`, `picto`, `class`, `data` |
 | `template`, `template_vars`, `austral` | template | display-only field |

@@ -15,6 +15,7 @@ use Austral\FormBundle\Field\ChoiceField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 
 final class ChoiceFieldTest extends TestCase
 {
@@ -36,33 +37,37 @@ final class ChoiceFieldTest extends TestCase
     self::assertTrue(ChoiceField::create('days', ['Monday' => 1], ['multiple' => true])->getSymfonyOptions()['multiple']);
   }
 
-  public function testDefaultStylesByValue(): void
+  public function testNoColorsByDefault(): void
   {
-    $styles = ChoiceField::create('isPublished', ['yes' => true, 'no' => false])->getStylesByChoices();
-
-    self::assertSame('--element-choice-current-background:var(--color-green-20)', $styles['yes'][0]);
-    self::assertSame('--element-choice-current-background:var(--color-main-20)', $styles['no'][0]);
+    self::assertSame([], ChoiceField::create('isPublished', ['yes' => true, 'no' => false])->getColorsByChoices());
   }
 
-  public function testStylesOfAChoiceThenOfTheField(): void
+  public function testColorsOfAChoiceThenOfTheField(): void
   {
     $field = ChoiceField::create('status', [
-      'draft' => ['value' => 'draft', 'styles' => ['--color:grey']],
+      'draft' => ['value' => 'draft', 'colors' => ['backgroundHighlight' => 'grey', 'colorChecked' => 'white']],
       'published' => 'published',
-    ], ['choices_styles' => ['--color:blue']]);
+    ], ['choices_colors' => ['colorChecked' => 'blue']]);
 
-    self::assertSame(['draft' => ['--color:grey'], 'published' => ['--color:blue']], $field->getStylesByChoices());
+    self::assertSame([
+      'draft' => ['backgroundHighlight' => 'grey', 'colorChecked' => 'white'],
+      'published' => ['colorChecked' => 'blue'],
+    ], $field->getColorsByChoices());
     self::assertSame(['draft' => 'draft', 'published' => 'published'], $field->getChoices());
   }
 
   public function testWidget(): void
   {
-    $widget = ChoiceField::create('status', ['a' => 'a'], ['direction' => ChoiceField::DIRECTION_VERTICAL, 'choice_style' => 'light'])->getPresentation()['widget'];
+    $widget = ChoiceField::create('status', ['a' => ['value' => 'a', 'colors' => ['color' => 'red']]], ['direction' => ChoiceField::DIRECTION_VERTICAL])->getPresentation()['widget'];
 
-    self::assertFalse($widget['multiple']);
-    self::assertSame('vertical', $widget['direction']);
-    self::assertSame('light', $widget['choice_style']);
-    self::assertArrayHasKey('a', $widget['styles']);
+    self::assertSame(['multiple' => false, 'direction' => 'vertical', 'colors' => ['a' => ['color' => 'red']]], $widget);
+  }
+
+  public function testUnknownColorRejected(): void
+  {
+    $this->expectException(UndefinedOptionsException::class);
+
+    ChoiceField::create('status', ['a' => ['value' => 'a', 'colors' => ['background' => 'red']]]);
   }
 
   public function testChoiceAttrCanBeReplaced(): void
@@ -76,7 +81,7 @@ final class ChoiceFieldTest extends TestCase
   {
     $this->expectException(\InvalidArgumentException::class);
 
-    ChoiceField::create('status', ['a' => ['value' => 'a', 'color' => 'red']]);
+    ChoiceField::create('status', ['a' => ['value' => 'a', 'styles' => ['color: red']]]);
   }
 
   public function testUnknownDirectionRejected(): void

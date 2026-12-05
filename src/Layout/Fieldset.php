@@ -28,10 +28,19 @@ class Fieldset extends LayoutNode
   public const string POSITION_BOTTOM = 'bottom';
   public const string POSITION_NONE = 'none';
 
+  // Theme of the section of the fieldset (design-bundle: class section-theme-<theme>)
+  public const string THEME_PRIMARY = 'primary';
+  public const string THEME_SECONDARY = 'secondary';
+
   /**
    * @var string
    */
   protected string $position = self::POSITION_MASTER;
+
+  /**
+   * @var string
+   */
+  protected string $theme = self::THEME_SECONDARY;
 
   /**
    * @var bool
@@ -81,6 +90,26 @@ class Fieldset extends LayoutNode
   public function setPosition(string $position): static
   {
     $this->position = $position;
+
+    return $this;
+  }
+
+  /**
+   * @return string
+   */
+  public function getTheme(): string
+  {
+    return $this->theme;
+  }
+
+  /**
+   * @param string $theme THEME_PRIMARY or THEME_SECONDARY
+   *
+   * @return $this
+   */
+  public function setTheme(string $theme): static
+  {
+    $this->theme = $theme;
 
     return $this;
   }

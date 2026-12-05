@@ -15,6 +15,7 @@ correspondence between the 3.x API and the 4.0 API.
 - `AustralFormType`: a stateless form type, the `FormMapper` is given in its `mapper` option; block prefix `austral_form`.
 - `FormMapperFactory` (`austral.form.mapper_factory`) and `FormHandler` (`austral.form.handler`), returning a `FormResult`.
 - Layout tree `Layout\Fieldset`, `Layout\Group`, `Layout\Modal`: ids computed from the view id (unique in each entry of a collection and in the prototype), explicit order, visibility by boolean or closure, label parameters computed with the data of the form.
+- `Fieldset::setTheme()` (`THEME_PRIMARY`, `THEME_SECONDARY` by default): theme of the section of the fieldset, `theme` in `form.vars.austral_layout`.
 - View contract: `form.vars.austral_layout`, `form.vars.austral` (with `widget`, the display data of a field) and `form.vars.austral_entry`.
 - `PresentationTypeExtension`: option `austral` on every form type.
 - `DoctrineConstraintGuesser` (`austral.form.constraint_guesser`, `ConstraintGuesserInterface`): the automatic constraints read the Doctrine mapping themselves.
@@ -29,6 +30,14 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Changed
 
+- `Group`: one style, `STYLE_CARD` (`card-content`), instead of `STYLE_BOOLEAN` and `STYLE_WHITE`.
+- `DateField`, `TimeField`, `ColorField`, `SwitchField`: options aligned with the scripts of design-bundle.
+  - `DateField`: `date_format` is `dd/MM/yyyy` or `yyyy-MM-dd`; `datepicker_options` has `language`, `locale` (from `date_format`), `dateLimitMin`, `dateLimitMax` and `visible`.
+  - `TimeField`: `timepicker_options` (`language`, `choicesEnabled`, `visible`) and `data-timepicker` instead of `clockpicker_options` and `data-clockpicker`; `with_seconds` follows `choicesEnabled`.
+  - `ColorField`: `colorpicker_options` in the shape of Pickr (`preview` and `interaction` inside `components`); `swatches: null` hides the swatches; no `data-colorpicker-element`.
+  - `SwitchField`: `button_colors` and `background_colors` are `null` by default and set the variables of the theme of the toggle.
+- `SwitchField`: `title`, `summary` and `pictos` removed (never rendered, already in 3.x).
+- `ChoiceField`: `colors` of a choice and `choices_colors` (`backgroundHighlight`, `color`, `colorHover`, `colorChecked`), applied by the switcher and the choice list of design-bundle, instead of `styles`, `choices_styles` and `choice_style`; no color by default (colors of the theme).
 - PHP 8.4 and Symfony 7.4 minimum.
 - A field has a single level of options; `setOptions()` merges instead of replacing every option.
 - A field that is not visible is not added to the form (as in 3.x), also when it is inside a node that is not visible.

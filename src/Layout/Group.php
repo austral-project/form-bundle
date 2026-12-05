@@ -21,8 +21,8 @@ class Group extends LayoutNode
   public const string TYPE = 'group';
 
   public const null STYLE_NONE = null;
-  public const string STYLE_BOOLEAN = 'boolean-content';
-  public const string STYLE_WHITE = 'white';
+  // Children on a card each (design-bundle: .groups-fields.card-content)
+  public const string STYLE_CARD = 'card-content';
 
   public const string DIRECTION_ROW = 'group-row';
   public const string DIRECTION_COLUMN = 'group-column';

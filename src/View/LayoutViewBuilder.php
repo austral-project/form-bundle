@@ -110,6 +110,7 @@ final class LayoutViewBuilder
     {
       $node instanceof Fieldset => $built + [
         'position' => $node->getPosition(),
+        'theme' => $node->getTheme(),
         'collapse' => $node->isCollapse(),
         'show_label' => $node->isShowLabel(),
         'label_parameters' => $node->resolveLabelParameters($data),

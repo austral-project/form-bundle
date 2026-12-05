@@ -17,8 +17,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Austral Color Field (the 3.x ColorPicker).
  *
- * Text input enhanced by the color picker of the admin: "colorpicker_options" is its configuration
- * (camelCase, as the picker names it), given as JSON in data-colorpicker-options.
+ * Text input enhanced by the color picker of design-bundle (colorpicker.js, Pickr): "colorpicker_options" is its
+ * configuration (options of Pickr: swatches, null for none; components: preview, palette, opacity, hue and the buttons
+ * of interaction), given as JSON in data-colorpicker-options. The value is the hexadecimal color (#RRGGBB).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -48,7 +49,6 @@ final class ColorField extends Field
     parent::configureOptions($resolver);
     $resolver->setOptions('colorpicker_options', static function (OptionsResolver $picker): void {
       $picker->setDefaults([
-        'preview' => true,
         'swatches' => [
           '#000', '#444', '#666', '#999', '#ccc', '#eee', '#f3f3f3', '#fff',
           '#f00', '#f90', '#ff0', '#0f0', '#0ff', '#00f', '#90f', '#f0f',
@@ -60,21 +60,21 @@ final class ColorField extends Field
           '#600', '#783f04', '#7f6000', '#274e13', '#0c343d', '#073763', '#20124d', '#4c1130',
         ],
       ])
-        ->setAllowedTypes('preview', 'bool')
         ->setAllowedTypes('swatches', ['null', 'string[]']);
 
+      // Options of Pickr: components shown (preview, palette, opacity, hue) and buttons of the interaction bar
       $picker->setOptions('components', static function (OptionsResolver $components): void {
-        $components->setDefaults(['palette' => false, 'opacity' => false, 'hue' => false])
+        $components->setDefaults(['preview' => true, 'palette' => false, 'opacity' => false, 'hue' => false])
+          ->setAllowedTypes('preview', 'bool')
           ->setAllowedTypes('palette', 'bool')
           ->setAllowedTypes('opacity', 'bool')
           ->setAllowedTypes('hue', 'bool');
-      });
-
-      $picker->setOptions('interaction', static function (OptionsResolver $interaction): void {
-        foreach (['hex', 'rgba', 'hsla', 'hsva', 'cmyk', 'input', 'clear', 'save'] as $key)
-        {
-          $interaction->setDefault($key, false)->setAllowedTypes($key, 'bool');
-        }
+        $components->setOptions('interaction', static function (OptionsResolver $interaction): void {
+          foreach (['hex', 'rgba', 'hsla', 'hsva', 'cmyk', 'input', 'clear', 'save'] as $key)
+          {
+            $interaction->setDefault($key, false)->setAllowedTypes($key, 'bool');
+          }
+        });
       });
     });
   }
@@ -86,8 +86,7 @@ final class ColorField extends Field
   {
     $options = parent::getSymfonyOptions();
     $options['attr']['data-colorpicker'] = true;
-    $options['attr']['data-colorpicker-element'] = "#colorPicker-{$this->name}";
-    $options['attr']['data-colorpicker-options'] = json_encode(array_filter($this->options['colorpicker_options'], static fn (mixed $value): bool => null !== $value), \JSON_THROW_ON_ERROR);
+    $options['attr']['data-colorpicker-options'] = json_encode($this->options['colorpicker_options'], \JSON_THROW_ON_ERROR);
 
     return $options;
   }

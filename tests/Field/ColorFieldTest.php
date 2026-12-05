@@ -14,19 +14,29 @@ namespace Austral\FormBundle\Tests\Field;
 use Austral\FormBundle\Field\ColorField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 
 final class ColorFieldTest extends TestCase
 {
   public function testPickerConfiguration(): void
   {
-    $field = ColorField::create('color', ['colorpicker_options' => ['swatches' => null, 'components' => ['hue' => true], 'interaction' => ['hex' => true]]]);
+    $field = ColorField::create('color', ['colorpicker_options' => ['swatches' => null, 'components' => ['hue' => true, 'interaction' => ['hex' => true]]]]);
     $attr = $field->getSymfonyOptions()['attr'];
     $config = json_decode($attr['data-colorpicker-options'], true, 512, \JSON_THROW_ON_ERROR);
 
     self::assertSame(TextType::class, $field->getSymfonyType());
     self::assertTrue($attr['data-colorpicker']);
-    self::assertSame('#colorPicker-color', $attr['data-colorpicker-element']);
-    self::assertSame(['preview' => true, 'components' => ['palette' => false, 'opacity' => false, 'hue' => true], 'interaction' => ['hex' => true, 'rgba' => false, 'hsla' => false, 'hsva' => false, 'cmyk' => false, 'input' => false, 'clear' => false, 'save' => false]], $config);
+    self::assertArrayNotHasKey('data-colorpicker-element', $attr);
+    self::assertSame([
+      'swatches' => null,
+      'components' => [
+        'preview' => true,
+        'palette' => false,
+        'opacity' => false,
+        'hue' => true,
+        'interaction' => ['hex' => true, 'rgba' => false, 'hsla' => false, 'hsva' => false, 'cmyk' => false, 'input' => false, 'clear' => false, 'save' => false],
+      ],
+    ], $config);
   }
 
   public function testDefaultSwatches(): void
@@ -35,5 +45,12 @@ final class ColorFieldTest extends TestCase
 
     self::assertIsArray($config);
     self::assertCount(64, $config['swatches']);
+  }
+
+  public function testInteractionOutsideComponentsRejected(): void
+  {
+    $this->expectException(UndefinedOptionsException::class);
+
+    ColorField::create('color', ['colorpicker_options' => ['interaction' => ['hex' => true]]]);
   }
 }

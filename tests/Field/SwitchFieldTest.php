@@ -27,10 +27,7 @@ final class SwitchFieldTest extends TestCase
     self::assertSame(['autocomplete' => 'off'], $field->getSymfonyOptions()['attr']);
     self::assertSame([
       'appearance' => SwitchField::APPEARANCE_SWITCH,
-      'title' => null,
-      'summary' => null,
-      'pictos' => ['enabled' => null, 'disabled' => null],
-      'style' => '--switch-button-color-enabled:var(--color-white-force); --switch-button-color-disabled:var(--color-white-force); --switch-fond-color-enabled:var(--color-green-40); --switch-fond-color-disabled:var(--color-main-40);',
+      'style' => '',
     ], $field->getPresentation()['widget']);
   }
 
@@ -43,33 +40,34 @@ final class SwitchFieldTest extends TestCase
   {
     $widget = SwitchField::create('isPublished', [
       'appearance' => SwitchField::APPEARANCE_CHECKBOX,
-      'title' => 'fields.isPublished.title',
-      'summary' => 'fields.isPublished.summary',
-      'pictos' => ['enabled' => 'austral-picto-check'],
       'button_colors' => ['enabled' => 'red', 'disabled' => null],
       'background_colors' => ['disabled' => 'blue'],
     ])->getPresentation()['widget'];
 
     self::assertSame(SwitchField::APPEARANCE_CHECKBOX, $widget['appearance']);
-    self::assertSame('fields.isPublished.title', $widget['title']);
-    self::assertSame('fields.isPublished.summary', $widget['summary']);
-    self::assertSame(['enabled' => 'austral-picto-check', 'disabled' => null], $widget['pictos']);
-    self::assertSame('--switch-button-color-enabled:red; --switch-fond-color-enabled:var(--color-green-40); --switch-fond-color-disabled:blue;', $widget['style']);
+    self::assertSame('--form-toggle-indicator-color-checked: red; --form-toggle-background-color: blue;', $widget['style']);
   }
 
   public function testNestedOptionsMergedBySetOptions(): void
   {
-    $field = SwitchField::create('isPublished', ['pictos' => ['enabled' => 'on']])->setOptions(['title' => 'Title']);
+    $field = SwitchField::create('isPublished', ['button_colors' => ['enabled' => 'red']])->setOptions(['appearance' => SwitchField::APPEARANCE_CHECKBOX]);
 
-    self::assertSame(['enabled' => 'on', 'disabled' => null], $field->getOption('pictos'));
-    self::assertSame('Title', $field->getOption('title'));
+    self::assertSame(['enabled' => 'red', 'disabled' => null], $field->getOption('button_colors'));
+    self::assertSame(SwitchField::APPEARANCE_CHECKBOX, $field->getOption('appearance'));
+  }
+
+  public function testRemovedOptionRejected(): void
+  {
+    $this->expectException(UndefinedOptionsException::class);
+
+    SwitchField::create('isPublished', ['title' => 'fields.isPublished.title']);
   }
 
   public function testUnknownNestedOptionRejected(): void
   {
     $this->expectException(UndefinedOptionsException::class);
 
-    SwitchField::create('isPublished', ['pictos' => ['active' => 'on']]);
+    SwitchField::create('isPublished', ['button_colors' => ['active' => 'red']]);
   }
 
   public function testUnknownAppearanceRejected(): void

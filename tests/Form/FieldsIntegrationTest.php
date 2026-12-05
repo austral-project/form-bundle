@@ -86,7 +86,7 @@ final class FieldsIntegrationTest extends TestCase
 
     self::assertSame('textField', $view['name']->vars['austral']['field_class']);
     self::assertSame('middle', $view['description']->vars['attr']['class']);
-    self::assertSame('Enabled', $view['enabled']->vars['austral']['widget']['title']);
+    self::assertSame(SwitchField::APPEARANCE_CHECKBOX, $view['enabled']->vars['austral']['widget']['appearance']);
     self::assertSame('off', $view['enabled']->vars['attr']['autocomplete']);
     self::assertContains('hidden', $view['reference']->vars['block_prefixes']);
   }
@@ -103,7 +103,7 @@ final class FieldsIntegrationTest extends TestCase
       ->add(TextareaField::create('description'))
       ->add(NumberField::create('price'))
       ->add(NumberField::create('stock', ['integer' => true]))
-      ->add(SwitchField::create('enabled', ['title' => 'Enabled']))
+      ->add(SwitchField::create('enabled', ['appearance' => SwitchField::APPEARANCE_CHECKBOX]))
       ->add(SymfonyField::create('reference', HiddenType::class))
       ->add(TemplateField::create('help', 'help.html.twig'));
 

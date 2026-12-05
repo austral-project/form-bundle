@@ -121,6 +121,7 @@ final class LayoutTest extends TestCase
 
     self::assertSame('fieldset.seo', $fieldset->getLabel());
     self::assertSame(Fieldset::POSITION_MASTER, $fieldset->getPosition());
+    self::assertSame(Fieldset::THEME_SECONDARY, $fieldset->getTheme());
     self::assertFalse($fieldset->isCollapse());
     self::assertTrue($fieldset->isShowLabel());
     self::assertSame([], $fieldset->getAttr());
@@ -129,6 +130,7 @@ final class LayoutTest extends TestCase
   public function testFieldsetSetters(): void
   {
     $fieldset = new FormMapper()->addFieldset('seo', false, Fieldset::POSITION_RIGHT)
+      ->setTheme(Fieldset::THEME_PRIMARY)
       ->setCollapse()
       ->setShowLabel(false)
       ->setAttr(['class' => 'fieldset-seo']);
@@ -136,6 +138,7 @@ final class LayoutTest extends TestCase
     self::assertFalse($fieldset->getLabel());
     self::assertSame(Fieldset::POSITION_RIGHT, $fieldset->getPosition());
     self::assertSame(Fieldset::POSITION_NONE, $fieldset->setPosition(Fieldset::POSITION_NONE)->getPosition());
+    self::assertSame(Fieldset::THEME_PRIMARY, $fieldset->getTheme());
     self::assertTrue($fieldset->isCollapse());
     self::assertFalse($fieldset->isShowLabel());
     self::assertSame(['class' => 'fieldset-seo'], $fieldset->getAttr());
@@ -160,10 +163,10 @@ final class LayoutTest extends TestCase
     self::assertSame(Group::SIZE_AUTO, $group->getSize());
     self::assertNull($group->getStyle());
 
-    $group->setDirection(Group::DIRECTION_COLUMN)->setSize(Group::SIZE_COL_6)->setStyle(Group::STYLE_WHITE);
+    $group->setDirection(Group::DIRECTION_COLUMN)->setSize(Group::SIZE_COL_6)->setStyle(Group::STYLE_CARD);
     self::assertSame('group-column', $group->getDirection());
     self::assertSame('col--6', $group->getSize());
-    self::assertSame('white', $group->getStyle());
+    self::assertSame('card-content', $group->getStyle());
     self::assertSame(Group::SIZE_AUTO, $group->setSize(null)->getSize());
   }
 

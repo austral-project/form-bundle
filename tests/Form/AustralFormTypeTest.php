@@ -300,6 +300,7 @@ final class AustralFormTypeTest extends TestCase
       'label' => 'fieldsets.general',
       'attr' => [],
       'position' => Fieldset::POSITION_MASTER,
+      'theme' => Fieldset::THEME_SECONDARY,
       'collapse' => true,
       'show_label' => true,
       'label_parameters' => ['%type%' => 'article', '%title%' => 'Hello'],

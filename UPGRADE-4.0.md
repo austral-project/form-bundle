@@ -105,7 +105,8 @@ The classes move to the `Layout` namespace:
 | `Fieldset::getFieldsetId($afterId)` | `id` of the node in `form.vars.austral_layout`, unique by entry |
 | `setIsView()` (fieldset, group, modal) | `setVisible(bool\|Closure)` |
 | `setSortable()` | `setOrder()` |
-| `GroupFields` | `Group` (same constants) |
+| `GroupFields` | `Group` (same constants, except the styles) |
+| `GroupFields::STYLE_BOOLEAN`, `STYLE_WHITE` | `Group::STYLE_CARD` (`card-content`) |
 | `Modal::getModal()` | `getModalOptions()` |
 | `Modal::setModalKeyId()`, `renameModalKeyId()`, option `modal.id` | removed: the id of the modal comes from the view id |
 | modal option `button.entitled` | `button.label` |
@@ -188,16 +189,17 @@ Options and methods of the fields:
 | Field | 3.1 | 4.0 |
 |-------|-----|-----|
 | `TextareaField` | `SIZE_AUTO`, `SIZE_MIDDLE`, `SIZE_BIG` | `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` (same values) |
-| `SwitchField` | `switch-options.title`, `.summary`, `.pictos`, `.button-colors`, `.fond-colors`, `getSwitchOptions()`, `getSwitchStyles()` | `title`, `summary`, `pictos`, `button_colors`, `background_colors`, `form.vars.austral.widget`, `getStyle()` |
+| `SwitchField` | `switch-options.title`, `.summary`, `.pictos` (never rendered) | removed |
+| `SwitchField` | `switch-options.button-colors`, `.fond-colors`, `getSwitchOptions()`, `getSwitchStyles()` | `button_colors`, `background_colors` (`null` by default: colors of the theme; set `--form-toggle-indicator-color[-checked]` and `--form-toggle-background-color[-checked]`), `form.vars.austral.widget`, `getStyle()` |
 | `SelectField`, `EntityField` | `select-options`, `nullValue` | `select_options` (same Choices.js keys), `null_value` |
 | `SelectField` | `select-options.function`, `getChoicesToTagsActivated()`, `tagsActivated()` | `tag_choices`, `hasTags()` |
 | `SelectField`, `EntityField` | `getThemeName()`, `getThemeDirection()` | `form.vars.austral.widget.theme`, `.direction` |
 | `EntityField` | entity class as 2nd argument, also added to the CSS class of the select | 2nd argument unchanged (option `entity_class`), no CSS class |
-| `ChoiceField` | `getStylesByChoiceKey()`, `getChoiceStyle()`, `getDirection()` | `getStylesByChoices()`, `form.vars.austral.widget` |
+| `ChoiceField` | `styles` of a choice, `choices_styles`, `choice_style` (CSS of the 3.1 choice element, green for `true` by default), `getStylesByChoiceKey()`, `getChoiceStyle()`, `getDirection()` | `colors` of a choice and `choices_colors` (`backgroundHighlight`, `color`, `colorHover`, `colorChecked`; colors of the theme by default), `getColorsByChoices()`, `form.vars.austral.widget` |
 | `WysiwygField` | `wysiwyg-options` | `wysiwyg_options` |
-| `ColorField` | `colorpicker-options` | `colorpicker_options` |
-| `DateField` | `date-format`, `datepicker-options` | `date_format`, `datepicker_options` |
-| `TimeField` | `clockpicker-options` | `clockpicker_options` |
+| `ColorField` | `colorpicker-options` (`preview` and `interaction` beside `components`, `data-colorpicker-element`) | `colorpicker_options`: `swatches` (`null`: none), `components` {`preview`, `palette`, `opacity`, `hue`, `interaction` {…}} as in Pickr; the preview is the `[data-colorpicker-preview]` of the row |
+| `DateField` | `date-format`, `datepicker-options` (`format`, `weekStart`…) | `date_format` (`dd/MM/yyyy` or `yyyy-MM-dd`), `datepicker_options` (`language`, `locale` from `date_format`, `dateLimitMin`, `dateLimitMax`, `visible`) |
+| `TimeField` | `clockpicker-options`, `data-clockpicker`, class `timepicker-ui-input` | `timepicker_options` (`language`, `choicesEnabled`, `visible`), `data-timepicker`; `with_seconds` when `choicesEnabled` has `seconds` |
 | `PasswordField` | `pregMatch()`, `getClassFieldSubType()` | `getMatch()`, `form.vars.austral.widget.type_class` |
 | `TemplateField` | `getVars()`, `setVars()` | `getTemplateVars()`, `setTemplateVars()` |
 | `RecaptchaField` | `secretKey`, `publicKey`, `getSecretKey()`, `getScoreLimit()`, `getScoreMessage()` | `secret_key`, `public_key` (required), `getRecaptchaConstraint()` |
