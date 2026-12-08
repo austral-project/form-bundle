@@ -72,6 +72,15 @@ $mapper = $mapperFactory->create('form_austral', Page::class, $page, function (F
 `$mapperFactory` is the service `austral.form.mapper_factory`. A `FormMapper` is not a service: create one per
 form. Fields added to the mapper itself go to a default fieldset at the bottom, without label.
 
+The `<form>` itself: `setAttr()` gives its attributes (they replace the `attr` given to the form type, `false` removes
+one), `setHtml5Validate(true)` removes its `novalidate`. The theme of design-bundle sends a form with its ReloadTrigger
+module (`data-reload-trigger`) by default:
+
+```php
+$mapper->setAttr(['data-reload-trigger' => false]);                                     // a classic submit
+$mapper->setAttr(['data-reload-trigger-options' => json_encode(['refresh' => ['default' => '#content']])]);
+```
+
 ### Build and handle it
 
 ```php
@@ -112,6 +121,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `TemplateField` | — | display only: a template at its place in the layout |
 
 Options of every field: `label` (default `fields.<name>.entitled`, `false` for none), `required`, `attr`,
+`row_attr` (attributes of the row of the field, the `row_attr` of Symfony: `['class' => 'my-row', 'data-x' => '1']`),
 `constraints`, `mapped`, `getter`, `setter`, `placeholder`, `picto`, `helper`, `size`, `class`,
 `container_class`, `label_position`, `before` / `after` (HTML, template or Twig component), `template`,
 `template_vars`, `visible` (boolean, closure, or `[callable, ...arguments]`), `auto_constraints` and

@@ -93,13 +93,17 @@ abstract class AbstractSelectField extends Field
   }
 
   /**
-   * Configuration given to Choices.js (removeItemButton when the select is multiple, as in 3.x).
+   * Configuration given to Choices.js (removeItemButton when the select is multiple, as in 3.x), without "enabled":
+   * it says whether Choices.js is used (attribute data-select), it is not an option of Choices.js.
    *
    * @return array<string, mixed>
    */
   public function getSelectOptions(): array
   {
-    return $this->options['select_options'] + ($this->options['multiple'] ? ['removeItemButton' => true] : []);
+    $options = $this->options['select_options'];
+    unset($options['enabled']);
+
+    return $options + ($this->options['multiple'] ? ['removeItemButton' => true] : []);
   }
 
   /**

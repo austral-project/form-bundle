@@ -80,6 +80,7 @@ abstract class Field
       'label' => "fields.{$this->name}.entitled",
       'required' => false,
       'attr' => [],
+      'row_attr' => [],
       'constraints' => [],
       'mapped' => true,
       'getter' => null,
@@ -103,6 +104,7 @@ abstract class Field
       ->setAllowedValues('label', static fn (string|bool|null $value): bool => true !== $value)
       ->setAllowedTypes('required', 'bool')
       ->setAllowedTypes('attr', 'array')
+      ->setAllowedTypes('row_attr', 'array')
       ->setAllowedTypes('constraints', Constraint::class.'[]')
       ->setAllowedTypes('mapped', 'bool')
       ->setAllowedTypes('getter', ['null', 'callable'])
@@ -554,6 +556,12 @@ abstract class Field
       $attr['placeholder'] = $this->options['placeholder'];
     }
     $options['attr'] = $attr;
+    // Attributes of the row of the field (the element .field-row of the theme), the row_attr option of Symfony
+    $rowAttr = array_replace($options['row_attr'] ?? [], $this->options['row_attr']);
+    if ($rowAttr)
+    {
+      $options['row_attr'] = $rowAttr;
+    }
     if ($this->constraints)
     {
       $options['constraints'] = array_merge($options['constraints'] ?? [], $this->constraints);

@@ -173,6 +173,18 @@ final class FieldTest extends TestCase
     self::assertArrayNotHasKey('constraints', $options);
   }
 
+  public function testRowAttrAreTheRowAttrOfSymfony(): void
+  {
+    self::assertArrayNotHasKey('row_attr', TextLikeField::create('title')->getSymfonyOptions(), 'Nothing by default.');
+
+    $field = TextLikeField::create('title', [
+      'row_attr' => ['class' => 'from-field', 'data-row' => 'title'],
+      'form_options' => ['row_attr' => ['class' => 'from-form-options', 'data-x' => '1']],
+    ]);
+
+    self::assertSame(['class' => 'from-field', 'data-x' => '1', 'data-row' => 'title'], $field->getSymfonyOptions()['row_attr']);
+  }
+
   public function testConstraintsOfFormOptionsAreKept(): void
   {
     $fromFormOptions = new NotBlank();

@@ -104,6 +104,15 @@ final class AustralFormTypeTest extends TestCase
     self::assertSame([], $this->create($mapper)->createView()->vars['attr']);
   }
 
+  public function testTheAttributesOfTheMapperOnTheFormOnly(): void
+  {
+    $mapper = new FormMapper('form_austral')
+      ->setHtml5Validate(true)
+      ->setAttr(['class' => 'from-mapper', 'data-reload-trigger' => false]);
+
+    self::assertSame(['class' => 'from-mapper', 'data-x' => '1', 'data-reload-trigger' => false], $this->create($mapper, null, ['attr' => ['class' => 'form', 'data-x' => '1']])->createView()->vars['attr'], 'The attributes of the mapper win.');
+  }
+
   public function testFieldsAddedWithTheirSymfonyOptions(): void
   {
     $mapper = new FormMapper('form_austral', Article::class)

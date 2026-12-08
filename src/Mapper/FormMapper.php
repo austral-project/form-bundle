@@ -62,6 +62,14 @@ final class FormMapper
   private bool $html5Validate = false;
 
   /**
+   * Attributes of the <form> (root view), e.g. the data-reload-trigger of design-bundle ('data-reload-trigger' => false
+   * removes it).
+   *
+   * @var array<string, mixed>
+   */
+  private array $attr = [];
+
+  /**
    * @param string            $name      Name of the form (prefix of the HTML names)
    * @param class-string|null $dataClass Defaults to the class of $data
    * @param object|null       $data
@@ -194,6 +202,28 @@ final class FormMapper
   public function setHtml5Validate(bool $html5Validate): self
   {
     $this->html5Validate = $html5Validate;
+
+    return $this;
+  }
+
+  /**
+   * @return array<string, mixed>
+   */
+  public function getAttr(): array
+  {
+    return $this->attr;
+  }
+
+  /**
+   * Attributes of the <form>, added to (and replacing) the attr given to the form type; false removes an attribute.
+   *
+   * @param array<string, mixed> $attr
+   *
+   * @return $this
+   */
+  public function setAttr(array $attr): self
+  {
+    $this->attr = $attr;
 
     return $this;
   }
@@ -452,6 +482,6 @@ final class FormMapper
    */
   private function defaultFieldset(): Fieldset
   {
-    return $this->addFieldset(self::DEFAULT_FIELDSET, false, Fieldset::POSITION_BOTTOM)->setShowLabel(false);
+    return $this->addFieldset(self::DEFAULT_FIELDSET, false, Fieldset::POSITION_BOTTOM)->setTheme(Fieldset::THEME_PRIMARY)->setShowLabel(false);
   }
 }

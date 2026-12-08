@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use Symfony\Component\Validator\Constraints\NotNull;
 
 final class SwitchFieldTest extends TestCase
 {
@@ -29,6 +30,17 @@ final class SwitchFieldTest extends TestCase
       'appearance' => SwitchField::APPEARANCE_SWITCH,
       'style' => '',
     ], $field->getPresentation()['widget']);
+  }
+
+  public function testACheckboxIsNeverRequiredForTheBrowser(): void
+  {
+    // required on a checkbox: the browser refuses the form while it is not checked
+    self::assertFalse(SwitchField::create('isPublished', ['required' => true])->getSymfonyOptions()['required']);
+    $field = SwitchField::create('isPublished')->addConstraint(new NotNull());
+    self::assertTrue($field->isRequired(), 'NotNull of a boolean column (auto constraints).');
+    self::assertFalse($field->getSymfonyOptions()['required']);
+    self::assertCount(1, array_filter($field->getSymfonyOptions()['constraints'], static fn (object $constraint): bool => $constraint instanceof NotNull), 'The constraint stays.');
+    self::assertTrue(SwitchField::create('isPublished', ['form_options' => ['required' => true]])->getSymfonyOptions()['required'], 'form_options can set it.');
   }
 
   public function testAutocompleteCanBeChanged(): void

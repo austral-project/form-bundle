@@ -73,6 +73,13 @@ final class SwitchField extends Field
   {
     $options = parent::getSymfonyOptions();
     $options['attr'] += ['autocomplete' => 'off'];
+    // A checkbox always has a value (checked or not): "required" would make the browser refuse the form while the box
+    // is not checked. The field becomes required by the NotNull constraint of a boolean column (auto constraints), the
+    // constraint stays; form_options can still set it
+    if (!\array_key_exists('required', $this->options['form_options']))
+    {
+      $options['required'] = false;
+    }
 
     return $options;
   }

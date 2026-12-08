@@ -128,13 +128,19 @@ final class AustralFormType extends AbstractType
   }
 
   /**
-   * novalidate on the <form> only (the root view), unless the mapper asks for the HTML5 validation.
+   * On the <form> only (the root view): the attributes of the mapper (setAttr()), and novalidate unless the mapper asks
+   * for the HTML5 validation.
    *
    * {@inheritdoc}
    */
   public function buildView(FormView $view, FormInterface $form, array $options): void
   {
-    if (null === $view->parent && !$options['mapper']->isHtml5Validate())
+    if (null !== $view->parent)
+    {
+      return;
+    }
+    $view->vars['attr'] = array_replace($view->vars['attr'], $options['mapper']->getAttr());
+    if (!$options['mapper']->isHtml5Validate())
     {
       $view->vars['attr'] += ['novalidate' => 'novalidate'];
     }

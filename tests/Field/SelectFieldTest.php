@@ -42,7 +42,7 @@ final class SelectFieldTest extends TestCase
 
     self::assertIsArray($config);
     self::assertFalse($config['searchEnabled']);
-    self::assertTrue($config['enabled']);
+    self::assertArrayNotHasKey('enabled', $config, 'Not an option of Choices.js (it warns "Unknown config option(s) passed enabled"): the attribute data-select says it.');
     self::assertFalse($config['tag']);
     self::assertSame(10, $config['searchResultLimit']);
     self::assertSame(', ', $config['delimiter']);

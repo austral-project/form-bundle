@@ -15,6 +15,7 @@ correspondence between the 3.x API and the 4.0 API.
 - `AustralFormType`: a stateless form type, the `FormMapper` is given in its `mapper` option; block prefix `austral_form`.
 - `FormMapperFactory` (`austral.form.mapper_factory`) and `FormHandler` (`austral.form.handler`), returning a `FormResult`.
 - Layout tree `Layout\Fieldset`, `Layout\Group`, `Layout\Modal`: ids computed from the view id (unique in each entry of a collection and in the prototype), explicit order, visibility by boolean or closure, label parameters computed with the data of the form.
+- `FormMapper::setAttr()` / `getAttr()`: the attributes of the `<form>` (root view), replacing the `attr` given to the form type; `false` removes one.
 - `Fieldset::setTheme()` (`THEME_PRIMARY`, `THEME_SECONDARY` by default): theme of the section of the fieldset, `theme` in `form.vars.austral_layout`.
 - View contract: `form.vars.austral_layout`, `form.vars.austral` (with `widget`, the display data of a field) and `form.vars.austral_entry`.
 - `PresentationTypeExtension`: option `austral` on every form type.
@@ -22,6 +23,7 @@ correspondence between the 3.x API and the 4.0 API.
 - `Field::getAutoConstraints()` (computed after `field.build`) and `Field::addToForm()`: a field adds its own constraints and form listeners.
 - Events `FormEvents::CONFIGURE_BEFORE`, `CONFIGURE_AFTER`, `FIELD_BUILD`, `SUBMIT`, `SAVE_BEFORE`, `SAVE_AFTER`, dispatched to the sub-forms without relay.
 - `CollectionEmbedField`: option `entry.mapper`, variants (`addVariant()`, `setVariants()`), position of each entry in `form.vars.austral_entry.sortable`.
+- `Field` option `row_attr`: the attributes of the row of the field, given to the `row_attr` option of Symfony (merged with the `row_attr` of `form_options`, the option of the field wins), rendered on the `.field-row` by the theme of design-bundle.
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
 - `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
@@ -36,6 +38,7 @@ correspondence between the 3.x API and the 4.0 API.
   - `TimeField`: `timepicker_options` (`language`, `choicesEnabled`, `visible`) and `data-timepicker` instead of `clockpicker_options` and `data-clockpicker`; `with_seconds` follows `choicesEnabled`.
   - `ColorField`: `colorpicker_options` in the shape of Pickr (`preview` and `interaction` inside `components`); `swatches: null` hides the swatches; no `data-colorpicker-element`.
   - `SwitchField`: `button_colors` and `background_colors` are `null` by default and set the variables of the theme of the toggle.
+- `SwitchField`: never `required` for Symfony (the attribute `required` of a checkbox made the browser refuse the form while it was not checked; a boolean column made the field required by its `NotNull` constraint, which stays); `form_options` can still set it.
 - `SwitchField`: `title`, `summary` and `pictos` removed (never rendered, already in 3.x).
 - `ChoiceField`: `colors` of a choice and `choices_colors` (`backgroundHighlight`, `color`, `colorHover`, `colorChecked`), applied by the switcher and the choice list of design-bundle, instead of `styles`, `choices_styles` and `choice_style`; no color by default (colors of the theme).
 - PHP 8.4 and Symfony 7.4 minimum.
@@ -50,6 +53,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Fixed
 
+- `SelectField`: the key `enabled` of `select_options` (whether Choices.js is used, attribute `data-select`) is no longer given to Choices.js with its options.
 - `FormMapper::getFieldset()` always returned `null`.
 - The ids of the layout used a static suffix shared by every form (`keynameAfter`) and the prefixes of `self::` instead of `static::`.
 - The form type kept the mapper of the first form it built (shared service with a state).
