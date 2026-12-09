@@ -32,6 +32,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Changed
 
+- **BREAKING** Every PHP file is in strict mode (`declare(strict_types=1)`): a scalar of the wrong type given to a method of the bundle (an `int` for a `string`, a numeric string for an `int`…) throws a `TypeError` instead of being converted
 - `Group`: one style, `STYLE_CARD` (`card-content`), instead of `STYLE_BOOLEAN` and `STYLE_WHITE`.
 - `DateField`, `TimeField`, `ColorField`, `SwitchField`: options aligned with the scripts of design-bundle.
   - `DateField`: `date_format` is `dd/MM/yyyy` or `yyyy-MM-dd`; `datepicker_options` has `language`, `locale` (from `date_format`), `dateLimitMin`, `dateLimitMax` and `visible`.
