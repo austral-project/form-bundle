@@ -90,6 +90,8 @@ abstract class Field
       'placeholder' => null,
       'picto' => null,
       'helper' => null,
+      // Description of the field for an AI (mcp-bundle), when the helper is not enough
+      'mcp_description' => null,
       'size' => null,
       'class' => null,
       'container_class' => null,
@@ -114,6 +116,7 @@ abstract class Field
       ->setAllowedTypes('placeholder', ['null', 'string'])
       ->setAllowedTypes('picto', ['null', 'string'])
       ->setAllowedTypes('helper', ['null', 'string'])
+      ->setAllowedTypes('mcp_description', ['null', 'string'])
       ->setAllowedTypes('size', ['null', 'string'])
       ->setAllowedTypes('class', ['null', 'string'])
       ->setAllowedTypes('container_class', ['null', 'string'])

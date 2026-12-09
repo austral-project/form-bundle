@@ -90,6 +90,44 @@ final class CollectionIntegrationTest extends TestCase
     self::assertArrayNotHasKey('novalidate', $view['items'][0]->vars['attr']);
   }
 
+  public function testTheEntriesTakeTheDomainOfTheForm(): void
+  {
+    $gallery = new Gallery();
+    $gallery->items = [new GalleryItem('First', 1)];
+
+    $view = $this->form($gallery, $this->itemsField(), 'austral')->createView();
+
+    self::assertSame('austral', $view->vars['translation_domain']);
+    self::assertSame('austral', $view['items'][0]->vars['translation_domain'], 'An entry mapper without domain: the one of the form.');
+    self::assertSame('austral', $view['items'][0]['label']->vars['translation_domain']);
+    self::assertSame('austral', $view['items']->vars['prototype']['label']->vars['translation_domain']);
+  }
+
+  public function testWithoutDomainTheFormAndItsEntriesUseTheDefaultOne(): void
+  {
+    $gallery = new Gallery();
+    $gallery->items = [new GalleryItem('First', 1)];
+
+    $view = $this->form($gallery, $this->itemsField())->createView();
+
+    self::assertSame(FormMapper::DEFAULT_TRANSLATION_DOMAIN, $view->vars['translation_domain']);
+    self::assertSame(FormMapper::DEFAULT_TRANSLATION_DOMAIN, $view['items'][0]['label']->vars['translation_domain']);
+  }
+
+  public function testAnEntryMapperKeepsItsOwnDomain(): void
+  {
+    $gallery = new Gallery();
+    $gallery->items = [new GalleryItem('First', 1)];
+    $field = $this->itemsField();
+    $field->getEntryMapper()?->setTranslationDomain('gallery');
+
+    $view = $this->form($gallery, $field, 'austral')->createView();
+
+    self::assertSame('austral', $view->vars['translation_domain']);
+    self::assertSame('gallery', $view['items'][0]->vars['translation_domain']);
+    self::assertSame('gallery', $view['items'][0]['label']->vars['translation_domain']);
+  }
+
   public function testSubmitAddsUpdatesAndRemovesEntries(): void
   {
     $gallery = new Gallery();
@@ -214,12 +252,17 @@ final class CollectionIntegrationTest extends TestCase
   /**
    * @param Gallery              $gallery
    * @param CollectionEmbedField $field
+   * @param string|null          $translationDomain domain of the form mapper, none by default
    *
    * @return FormInterface<mixed>
    */
-  private function form(Gallery $gallery, CollectionEmbedField $field): FormInterface
+  private function form(Gallery $gallery, CollectionEmbedField $field, ?string $translationDomain = null): FormInterface
   {
     $mapper = new FormMapper('form_austral', Gallery::class)->add($field);
+    if (null !== $translationDomain)
+    {
+      $mapper->setTranslationDomain($translationDomain);
+    }
 
     return Forms::createFormFactoryBuilder()
       ->addExtension(new ValidatorExtension(Validation::createValidator()))

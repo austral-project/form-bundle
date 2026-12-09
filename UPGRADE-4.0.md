@@ -15,8 +15,8 @@
 
 All `austral/*` packages must be upgraded to `^4.0` at the same time.
 
-form-bundle no longer requires `austral/contracts`, `austral/entity-bundle` nor `austral/tools-bundle`: require
-them in your project if you use them directly.
+form-bundle no longer requires `austral/entity-bundle` nor `austral/tools-bundle`: require them in your project if
+you use them directly. It requires `austral/contracts` (the actions of the form).
 
 ## Breaking changes
 
@@ -57,7 +57,8 @@ $result = $formHandler->process($form, $request, fn () => $entityManager->flush(
 | `FormType::setFormMapper()`, `addFormMappers()`, `setClass()`, `setSecurity()` | option `mapper`; `data_class` comes from the mapper |
 | `FormMapper::setFormStatus()`, `getFormStatus()`, `setFormSend()` | `FormHandler::process()` returns a `FormResult` (`getStatus()`: `not_submitted`, `error`, `success`) |
 | `FormMapper::setFormTypeAction()`, `setRequestMethod()` | options `action` and `method` of the form |
-| `FormMapper::setModule()`, `addAction()`, actions, attributes, `errorMessage` | admin-bundle |
+| `FormMapper::addAction()`, actions | `FormMapper::addAction(Action $action, int $position = 0)`, `hasAction()`, `removeAction()`, `getActions()`, with an `Austral\Contracts\Action\Action`; rendered by the page of the form of admin-bundle |
+| `FormMapper::setModule()`, attributes, `errorMessage` | admin-bundle |
 
 The 12 form types of the other bundles that only set a `data_class` (content-block, seo, email, website,
 filter) are removed: the entries of a collection are built from a mapper (see *Collections*).

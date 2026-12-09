@@ -29,6 +29,7 @@ final class FormMapperTest extends TestCase
     self::assertNull($mapper->getDataClass());
     self::assertNull($mapper->getObject());
     self::assertSame('form', $mapper->getTranslationDomain());
+    self::assertFalse($mapper->hasTranslationDomain(), 'No domain given: an entry of a collection takes the one of its form.');
     self::assertNull($mapper->getValidationGroups());
     self::assertFalse($mapper->isHtml5Validate());
     self::assertSame([], $mapper->getFields());
@@ -56,6 +57,7 @@ final class FormMapperTest extends TestCase
     self::assertSame('form_austral', $mapper->getName());
     self::assertSame(\stdClass::class, $mapper->getDataClass());
     self::assertSame('austral', $mapper->getTranslationDomain());
+    self::assertTrue($mapper->hasTranslationDomain());
     self::assertSame(['Default', 'admin'], $mapper->getValidationGroups());
     self::assertTrue($mapper->isHtml5Validate());
   }

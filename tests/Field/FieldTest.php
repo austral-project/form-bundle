@@ -229,6 +229,26 @@ final class FieldTest extends TestCase
     self::assertNull($presentation['before']);
   }
 
+  public function testMcpDescriptionIsNullByDefault(): void
+  {
+    self::assertNull(TextLikeField::create('title')->getOption('mcp_description'));
+  }
+
+  public function testMcpDescriptionIsAcceptedAndNotGivenToSymfony(): void
+  {
+    $field = TextLikeField::create('title', ['mcp_description' => 'Title of the article, 60 characters max']);
+
+    self::assertSame('Title of the article, 60 characters max', $field->getOption('mcp_description'));
+    self::assertArrayNotHasKey('mcp_description', $field->getSymfonyOptions());
+    self::assertNull($field->setOptions(['mcp_description' => null])->getOption('mcp_description'));
+  }
+
+  public function testMcpDescriptionMustBeAString(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+    TextLikeField::create('title', ['mcp_description' => ['not', 'a', 'string']]);
+  }
+
   public function testFormMapperCanBeSetAndUnset(): void
   {
     $mapper = new FormMapper();

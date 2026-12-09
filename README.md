@@ -81,6 +81,32 @@ $mapper->setAttr(['data-reload-trigger' => false]);                             
 $mapper->setAttr(['data-reload-trigger-options' => json_encode(['refresh' => ['default' => '#content']])]);
 ```
 
+### Actions
+
+The mapper also holds the actions of the page of the form (links and buttons), `Action` of
+[austral/contracts](https://github.com/austral-project/contracts). form-bundle does not render them: the page of the
+form does (the headband of the form of admin-bundle, which adds its default actions before the configuration).
+
+```php
+use Austral\Contracts\Action\Action;
+
+$mapper->addAction(new Action('preview', [
+    'url' => $previewUrl,
+    'picto' => 'austral-picto/eye',
+    'target' => '_blank',
+    'granted' => $security->isGranted('ROLE_PAGE_PREVIEW'),
+]), 10);
+
+$mapper->hasAction('duplicate');  // added before, not removed
+$mapper->removeAction('duplicate');
+$mapper->getActions();            // sorted by position, then by order of addition
+```
+
+- An action with the same name replaces the previous one, at its new position.
+- The mapper checks no right: only the option `granted` of an action (bool or closure of the object of the form)
+  decides whether it is shown. `getActions()` is not filtered: `buildView($object)` returns `null` for an action that
+  is not granted.
+
 ### Build and handle it
 
 ```php

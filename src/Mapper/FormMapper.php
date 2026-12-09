@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace Austral\FormBundle\Mapper;
 
+use Austral\Contracts\Action\Action;
 use Austral\FormBundle\Field\CollectionEmbedField;
 use Austral\FormBundle\Field\Field;
 use Austral\FormBundle\Layout\Fieldset;
@@ -24,7 +25,8 @@ use Random\RandomException;
 /**
  * Austral Form Mapper.
  *
- * Definition of one form: its fields (a single index by name) and its layout. A FormMapper is not a service:
+ * Definition of one form: its fields (a single index by name), its layout and its actions (links and buttons of
+ * the page of the form, rendered by the application). A FormMapper is not a service:
  * create one per form (FormMapperFactory).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
@@ -35,6 +37,11 @@ final class FormMapper
    * Fieldset that receives the fields added directly to the mapper.
    */
   public const string DEFAULT_FIELDSET = 'default';
+
+  /**
+   * Translation domain of a form whose mapper has none and which is not inside another form.
+   */
+  public const string DEFAULT_TRANSLATION_DOMAIN = 'form';
 
   /**
    * @var array<string, Field>
@@ -49,9 +56,11 @@ final class FormMapper
   private array $nodes = [];
 
   /**
-   * @var string
+   * Null: the domain of the parent form (an entry of a collection), "form" for a form of its own.
+   *
+   * @var string|null
    */
-  private string $translationDomain = 'form';
+  private ?string $translationDomain = null;
 
   /**
    * @var list<string>|null
@@ -70,6 +79,13 @@ final class FormMapper
    * @var array<string, mixed>
    */
   private array $attr = [];
+
+  /**
+   * Actions of the form (links and buttons of the page of the form), by name.
+   *
+   * @var array<string, array{action: Action, position: int}>
+   */
+  private array $actions = [];
 
   /**
    * @param string            $name      Name of the form (prefix of the HTML names)
@@ -149,11 +165,26 @@ final class FormMapper
   }
 
   /**
+   * getTranslationDomain
+   * The domain given by setTranslationDomain(), else DEFAULT_TRANSLATION_DOMAIN.
+   *
    * @return string
    */
   public function getTranslationDomain(): string
   {
-    return $this->translationDomain;
+    return $this->translationDomain ?? self::DEFAULT_TRANSLATION_DOMAIN;
+  }
+
+  /**
+   * hasTranslationDomain
+   * A domain was given by setTranslationDomain(): without one, an entry of a collection uses the domain of its
+   * parent form.
+   *
+   * @return bool
+   */
+  public function hasTranslationDomain(): bool
+  {
+    return null !== $this->translationDomain;
   }
 
   /**
@@ -477,6 +508,69 @@ final class FormMapper
     }
 
     return $this;
+  }
+
+  /**
+   * addAction
+   * Adds an action of the form (a link or a button of the page of the form). An action with the same name is
+   * replaced. The mapper does not check any right: only the option "granted" of the action (a bool or a callable
+   * called with the object of the form) decides whether it is shown, e.g. 'granted' => $module->isGranted('preview')
+   * in the admin; an action added without it is always shown.
+   *
+   * @param Action $action
+   * @param int    $position Smaller first; same position: order of addition
+   *
+   * @return $this
+   */
+  public function addAction(Action $action, int $position = 0): self
+  {
+    unset($this->actions[$action->getName()]);
+    $this->actions[$action->getName()] = ['action' => $action, 'position' => $position];
+
+    return $this;
+  }
+
+  /**
+   * hasAction
+   * Whether the form has an action of this name (added by addAction(), not removed).
+   *
+   * @param string $name Name of the action
+   *
+   * @return bool
+   */
+  public function hasAction(string $name): bool
+  {
+    return isset($this->actions[$name]);
+  }
+
+  /**
+   * removeAction
+   * Removes the action of this name, if any (e.g. a default action of the page of the form).
+   *
+   * @param string $name Name of the action
+   *
+   * @return $this
+   */
+  public function removeAction(string $name): self
+  {
+    unset($this->actions[$name]);
+
+    return $this;
+  }
+
+  /**
+   * getActions
+   * The actions sorted by position, then by order of addition (usort is stable). They are not filtered: the
+   * renderer builds their views (Action::buildView()), null for an action that is not granted.
+   *
+   * @return list<Action>
+   */
+  public function getActions(): array
+  {
+    $actions = array_values($this->actions);
+    usort($actions, static fn (array $a, array $b): int => $a['position'] <=> $b['position']);
+
+    return array_map(static fn (array $entry): Action => $entry['action'], $actions);
   }
 
   /**

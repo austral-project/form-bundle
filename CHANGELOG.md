@@ -17,6 +17,7 @@ correspondence between the 3.x API and the 4.0 API.
 - Layout tree `Layout\Fieldset`, `Layout\Group`, `Layout\Modal`: ids computed from the view id (unique in each entry of a collection and in the prototype), explicit order, visibility by boolean or closure, label parameters computed with the data of the form.
 - `FormMapper::setAttr()` / `getAttr()`: the attributes of the `<form>` (root view), replacing the `attr` given to the form type; `false` removes one.
 - `Fieldset::setTheme()` (`THEME_PRIMARY`, `THEME_SECONDARY` by default): theme of the section of the fieldset, `theme` in `form.vars.austral_layout`.
+- `FormMapper::addAction(Action $action, int $position = 0)`, `hasAction()`, `removeAction()` and `getActions()`: the actions of the page of the form (links and buttons, `Austral\Contracts\Action\Action` of austral/contracts), sorted by position then by order of addition, an action with the same name replacing the previous one (as the actions of `ListMapper` of list-bundle). The mapper checks no right: only the option `granted` of an action decides whether it is shown (`getActions()` is not filtered, the view of a refused action is `null`). form-bundle does not render them: the page of the form does (headband of admin-bundle). `austral/contracts` is required.
 - View contract: `form.vars.austral_layout`, `form.vars.austral` (with `widget`, the display data of a field) and `form.vars.austral_entry`.
 - `PresentationTypeExtension`: option `austral` on every form type.
 - `DoctrineConstraintGuesser` (`austral.form.constraint_guesser`, `ConstraintGuesserInterface`): the automatic constraints read the Doctrine mapping themselves.
@@ -24,6 +25,7 @@ correspondence between the 3.x API and the 4.0 API.
 - Events `FormEvents::CONFIGURE_BEFORE`, `CONFIGURE_AFTER`, `FIELD_BUILD`, `SUBMIT`, `SAVE_BEFORE`, `SAVE_AFTER`, dispatched to the sub-forms without relay.
 - `CollectionEmbedField`: option `entry.mapper`, variants (`addVariant()`, `setVariants()`), position of each entry in `form.vars.austral_entry.sortable`.
 - `Field` option `row_attr`: the attributes of the row of the field, given to the `row_attr` option of Symfony (merged with the `row_attr` of `form_options`, the option of the field wins), rendered on the `.field-row` by the theme of design-bundle.
+- `Field` option `mcp_description` (`null` by default, `null` or `string`): the description of the field for an AI, read by mcp-bundle when the helper of the field is not enough; not given to the Symfony form type.
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
 - `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
@@ -50,10 +52,11 @@ correspondence between the 3.x API and the 4.0 API.
 - `RecaptchaValidator` uses the injected HTTP client (TLS verified) and refuses the value whenever it cannot be verified (no secret key, no token, Google unreachable, unreadable answer).
 - `UploadField` adds `File` (size, MIME types and their extensions, messages) and `Image` (when an image size is limited) itself, even without Doctrine mapping; its messages are `null` until given (`hasMaxSizeMessage()`, `hasMimeTypesMessage()`, `hasMaxSize()`, `hasImageSizes()`).
 - Explicit services, no autowiring nor autoconfiguration.
-- The dependencies used by the bundle are declared; `austral/contracts`, `austral/entity-bundle`, `austral/tools-bundle` and `symfony/routing` are no longer required.
+- The dependencies used by the bundle are declared; `austral/entity-bundle`, `austral/tools-bundle` and `symfony/routing` are no longer required.
 
 ### Fixed
 
+- The entries of a `CollectionEmbedField` were translated in the domain `form` whatever the domain of their form: a `FormMapper` without `setTranslationDomain()` now takes the domain of its parent form (`translation_domain` option null), a form of its own keeping `FormMapper::DEFAULT_TRANSLATION_DOMAIN` (`form`); `FormMapper::hasTranslationDomain()`
 - `SelectField`: the key `enabled` of `select_options` (whether Choices.js is used, attribute `data-select`) is no longer given to Choices.js with its options.
 - `FormMapper::getFieldset()` always returned `null`.
 - The ids of the layout used a static suffix shared by every form (`keynameAfter`) and the prefixes of `self::` instead of `static::`.

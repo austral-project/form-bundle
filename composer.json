@@ -18,6 +18,7 @@
   ],
   "require": {
     "php": ">=8.4 <9.0",
+    "austral/contracts": "^4.0",
     "doctrine/orm": "^3.7",
     "doctrine/persistence": "^3.3 || ^4.0",
     "symfony/doctrine-bridge": "^7.4",

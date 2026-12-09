@@ -74,7 +74,9 @@ final class AustralFormType extends AbstractType
     $resolver->setAllowedTypes('mapper', FormMapper::class);
     $resolver->setDefaults([
       'data_class' => static fn (Options $options): ?string => $options['mapper']->getDataClass(),
-      'translation_domain' => static fn (Options $options): string => $options['mapper']->getTranslationDomain(),
+      // Null when the mapper has no domain: an entry of a collection takes the domain of its parent form (FormType),
+      // a form of its own gets FormMapper::DEFAULT_TRANSLATION_DOMAIN (buildView())
+      'translation_domain' => static fn (Options $options): ?string => $options['mapper']->hasTranslationDomain() ? $options['mapper']->getTranslationDomain() : null,
       'validation_groups' => static fn (Options $options): ?array => $options['mapper']->getValidationGroups(),
     ]);
     $resolver->setDefault('entry_vars', null);
@@ -130,8 +132,9 @@ final class AustralFormType extends AbstractType
   }
 
   /**
-   * On the <form> only (the root view): the attributes of the mapper (setAttr()), and novalidate unless the mapper asks
-   * for the HTML5 validation.
+   * On the <form> only (the root view): the attributes of the mapper (setAttr()), novalidate unless the mapper asks
+   * for the HTML5 validation, and FormMapper::DEFAULT_TRANSLATION_DOMAIN when the mapper has no domain (the entries of
+   * its collections take the domain of the form).
    *
    * {@inheritdoc}
    */
@@ -141,6 +144,7 @@ final class AustralFormType extends AbstractType
     {
       return;
     }
+    $view->vars['translation_domain'] ??= $options['mapper']->getTranslationDomain();
     $view->vars['attr'] = array_replace($view->vars['attr'], $options['mapper']->getAttr());
     if (!$options['mapper']->isHtml5Validate())
     {

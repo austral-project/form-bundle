@@ -87,6 +87,14 @@ final class AustralFormTypeTest extends TestCase
     self::assertSame(['Default', 'admin'], $config->getOption('validation_groups'));
   }
 
+  public function testWithoutDomainTheFormUsesTheDefaultOne(): void
+  {
+    $form = $this->create(new FormMapper('form_austral', Article::class));
+
+    self::assertNull($form->getConfig()->getOption('translation_domain'), 'Null: the entries of a collection take the domain of their form.');
+    self::assertSame(FormMapper::DEFAULT_TRANSLATION_DOMAIN, $form->createView()->vars['translation_domain']);
+  }
+
   public function testOptionsGivenToTheFormWin(): void
   {
     $mapper = new FormMapper('form_austral', Article::class)->setTranslationDomain('austral');
