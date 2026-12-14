@@ -78,7 +78,7 @@ final class UploadField extends Field
       ->setAllowedTypes('cropper', 'array')
       ->setAllowedTypes('cropper_field_key', ['null', 'string']);
 
-    $resolver->setNormalizer('cropper', static fn ($options, array $croppers): array => array_map(self::resolveCropper(...), $croppers));
+    $resolver->setNormalizer('cropper', fn ($options, array $croppers): array => array_map($this->resolveCropper(...), $croppers));
 
     $resolver->setOptions('image_sizes', static function (OptionsResolver $sizes): void {
       foreach (['min_width', 'max_width', 'min_height', 'max_height'] as $key)
@@ -128,7 +128,7 @@ final class UploadField extends Field
    */
   public function getMaxSize(): int|string
   {
-    return $this->options['max_size'] ?? self::serverMaxSize();
+    return $this->options['max_size'] ?? $this->serverMaxSize();
   }
 
   /**
@@ -408,7 +408,7 @@ final class UploadField extends Field
    *
    * @return array{key: string, name: string, ratio: string|int|float|null, picto: ?string, aspect_ratio: ?float}
    */
-  private static function resolveCropper(array $cropper): array
+  private function resolveCropper(array $cropper): array
   {
     $resolver = new OptionsResolver();
     $resolver->setRequired(['key', 'name', 'ratio'])
@@ -439,12 +439,12 @@ final class UploadField extends Field
    *
    * @return int
    */
-  private static function serverMaxSize(): int
+  private function serverMaxSize(): int
   {
     $sizes = [];
     foreach (['upload_max_filesize', 'post_max_size', 'memory_limit'] as $directive)
     {
-      if (($bytes = self::iniBytes((string) ini_get($directive))) > 0)
+      if (($bytes = $this->iniBytes((string) ini_get($directive))) > 0)
       {
         $sizes[] = $bytes;
       }
@@ -458,7 +458,7 @@ final class UploadField extends Field
    *
    * @return int
    */
-  private static function iniBytes(string $value): int
+  private function iniBytes(string $value): int
   {
     if (!preg_match('/^\s*(-?\d+)\s*([kmg]?)\s*$/i', $value, $matches))
     {

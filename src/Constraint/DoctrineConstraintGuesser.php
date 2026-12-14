@@ -74,7 +74,7 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
       {
         $constraints[] = new Length(max: $mapping->length, maxMessage: 'errors.length.max');
       }
-      if (self::isTextField($field))
+      if ($this->isTextField($field))
       {
         if (\array_key_exists($mapping->type, self::TYPES))
         {
@@ -102,7 +102,7 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
     $constraints = [];
     foreach ($mapper->getFields() as $field)
     {
-      if (!$field->hasAutoConstraints() || $field->isDisplayOnly() || !self::isTextField($field))
+      if (!$field->hasAutoConstraints() || $field->isDisplayOnly() || !$this->isTextField($field))
       {
         continue;
       }
@@ -148,7 +148,7 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
    *
    * @return bool
    */
-  private static function isTextField(Field $field): bool
+  private function isTextField(Field $field): bool
   {
     return null !== $field->getSymfonyType() && is_a($field->getSymfonyType(), TextType::class, true);
   }

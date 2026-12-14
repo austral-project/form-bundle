@@ -103,7 +103,7 @@ final class AustralFormType extends AbstractType
   {
     /** @var FormMapper $mapper */
     $mapper = $options['mapper'];
-    foreach (self::visibleFields($mapper) as $field)
+    foreach ($this->visibleFields($mapper) as $field)
     {
       if ($field->isDisplayOnly())
       {
@@ -174,7 +174,7 @@ final class AustralFormType extends AbstractType
    *
    * @return list<Field>
    */
-  private static function visibleFields(FormMapper $mapper): array
+  private function visibleFields(FormMapper $mapper): array
   {
     $fields = [];
     $walk = static function (LayoutNode $node) use (&$walk, &$fields, $mapper): void {

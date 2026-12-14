@@ -80,11 +80,11 @@ final class ChoiceField extends Field
     $resolver->setAllowedTypes('choices', 'array')
       ->setAllowedTypes('multiple', 'bool')
       ->setAllowedValues('direction', [self::DIRECTION_HORIZONTAL, self::DIRECTION_VERTICAL]);
-    $resolver->setOptions('choices_colors', static function (OptionsResolver $colors): void {
-      self::configureColors($colors);
+    $resolver->setOptions('choices_colors', function (OptionsResolver $colors): void {
+      $this->configureColors($colors);
     });
 
-    $resolver->setNormalizer('choices', static function ($options, array $choices): array {
+    $resolver->setNormalizer('choices', function ($options, array $choices): array {
       $normalized = [];
       foreach ($choices as $label => $choice)
       {
@@ -97,7 +97,7 @@ final class ChoiceField extends Field
           throw new \InvalidArgumentException(\sprintf('Unknown keys "%s" in the choice "%s".', implode('", "', $unknown), $label));
         }
         $colors = new OptionsResolver();
-        self::configureColors($colors);
+        $this->configureColors($colors);
         $normalized[$label] = ['value' => $choice['value'] ?? null, 'colors' => $colors->resolve($choice['colors'] ?? [])];
       }
 
@@ -181,7 +181,7 @@ final class ChoiceField extends Field
    *
    * @return void
    */
-  private static function configureColors(OptionsResolver $resolver): void
+  private function configureColors(OptionsResolver $resolver): void
   {
     foreach (self::COLORS as $key)
     {

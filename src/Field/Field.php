@@ -129,8 +129,8 @@ abstract class Field
       ->setAllowedTypes('auto_constraints', 'bool')
       ->setAllowedTypes('form_options', 'array');
 
-    $resolver->setNormalizer('before', static fn ($options, mixed $value): ?array => self::normalizeSlot($value));
-    $resolver->setNormalizer('after', static fn ($options, mixed $value): ?array => self::normalizeSlot($value));
+    $resolver->setNormalizer('before', fn ($options, mixed $value): ?array => $this->normalizeSlot($value));
+    $resolver->setNormalizer('after', fn ($options, mixed $value): ?array => $this->normalizeSlot($value));
   }
 
   /**
@@ -140,7 +140,7 @@ abstract class Field
    *
    * @return array{html: ?string, template: ?string, component: ?string, parameters: array<string, mixed>}|null
    */
-  private static function normalizeSlot(string|array|null $value): ?array
+  private function normalizeSlot(string|array|null $value): ?array
   {
     if (null === $value)
     {

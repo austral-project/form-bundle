@@ -223,7 +223,7 @@ class CollectionEmbedField extends Field
    */
   public function getSortable(?object $entry): string
   {
-    $value = self::read($this->options['sortable']['value'], $entry);
+    $value = $this->read($this->options['sortable']['value'], $entry);
     if (\is_int($value) || \is_float($value))
     {
       $value = $value < 10 ? "0{$value}" : (string) $value;
@@ -240,7 +240,7 @@ class CollectionEmbedField extends Field
    */
   public function getCollectionsObjects(?object $data): mixed
   {
-    return self::read($this->options['collections']['objects'], $data);
+    return $this->read($this->options['collections']['objects'], $data);
   }
 
   /**
@@ -250,7 +250,7 @@ class CollectionEmbedField extends Field
    */
   public function getCollectionsChildren(?object $data): mixed
   {
-    return self::read($this->options['collections']['children'], $data);
+    return $this->read($this->options['collections']['children'], $data);
   }
 
   /**
@@ -335,7 +335,7 @@ class CollectionEmbedField extends Field
    *
    * @return mixed
    */
-  private static function read(string|\Closure|null $reader, ?object $data): mixed
+  private function read(string|\Closure|null $reader, ?object $data): mixed
   {
     if ($reader instanceof \Closure)
     {

@@ -50,7 +50,7 @@ final class FormHandler
    */
   public function process(FormInterface $form, Request $request, callable $save): FormResult
   {
-    if (!self::mapper($form))
+    if (!$this->mapper($form))
     {
       throw new \LogicException(\sprintf('The form "%s" is not an Austral form (option "mapper" of AustralFormType).', $form->getName()));
     }
@@ -82,7 +82,7 @@ final class FormHandler
    */
   private function dispatch(string $eventName, FormInterface $form, Request $request): void
   {
-    if ($mapper = self::mapper($form))
+    if ($mapper = $this->mapper($form))
     {
       $this->dispatcher->dispatch(new FormProcessEvent($mapper, $form, $request), $eventName);
     }
@@ -97,7 +97,7 @@ final class FormHandler
    *
    * @return FormMapper|null
    */
-  private static function mapper(FormInterface $form): ?FormMapper
+  private function mapper(FormInterface $form): ?FormMapper
   {
     $mapper = $form->getConfig()->getOption('mapper');
 
