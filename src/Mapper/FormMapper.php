@@ -73,6 +73,14 @@ final class FormMapper
   private bool $html5Validate = false;
 
   /**
+   * The default fieldset (fields added directly to the mapper) is rendered as a fieldset; false: its rows only, without
+   * the frame of a fieldset (a sub-form whose fields are not presented in a section of their own).
+   *
+   * @var bool
+   */
+  private bool $defaultFieldsetWrapped = true;
+
+  /**
    * Attributes of the <form> (root view), e.g. the data-reload-trigger of design-bundle ('data-reload-trigger' => false
    * removes it).
    *
@@ -235,6 +243,26 @@ final class FormMapper
   public function setHtml5Validate(bool $html5Validate): self
   {
     $this->html5Validate = $html5Validate;
+
+    return $this;
+  }
+
+  /**
+   * @return bool
+   */
+  public function isDefaultFieldsetWrapped(): bool
+  {
+    return $this->defaultFieldsetWrapped;
+  }
+
+  /**
+   * @param bool $defaultFieldsetWrapped false: the rows of the default fieldset are rendered without its frame
+   *
+   * @return $this
+   */
+  public function setDefaultFieldsetWrapped(bool $defaultFieldsetWrapped): self
+  {
+    $this->defaultFieldsetWrapped = $defaultFieldsetWrapped;
 
     return $this;
   }

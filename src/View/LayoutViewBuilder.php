@@ -27,8 +27,9 @@ use Symfony\Component\Form\FormView;
  *
  * Builds form.vars.austral_layout, the view contract of the layout: the visible nodes in display order, each one
  * with its children (names of the fields to render with form_row(), or nodes: template for a display-only
- * field, variants for a CollectionEmbedField with variants). The ids are prefixed with the id
- * of the form view, so they are unique on the page and in every entry of a collection.
+ * field, variants for a CollectionEmbedField with variants). The default fieldset of a mapper that does not wrap it
+ * (FormMapper::setDefaultFieldsetWrapped(false)) is a node "rows": its rows without the frame of a fieldset. The ids are
+ * prefixed with the id of the form view, so they are unique on the page and in every entry of a collection.
  *
  * @internal used by AustralFormType
  *
@@ -97,6 +98,17 @@ final class LayoutViewBuilder
       {
         $children[] = self::variants($field, $view);
       }
+    }
+
+    // The default fieldset of a mapper that does not wrap it: its rows only (type "rows", rendered in a list of rows)
+    if ($node instanceof Fieldset && FormMapper::DEFAULT_FIELDSET === $node->getName() && !$mapper->isDefaultFieldsetWrapped())
+    {
+      return [
+        'type' => 'rows',
+        'id' => $view->vars['id'].'-'.$node->getId(),
+        'name' => $node->getName(),
+        'children' => $children,
+      ];
     }
 
     $built = [

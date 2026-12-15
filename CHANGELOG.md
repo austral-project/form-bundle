@@ -12,6 +12,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
+- `FormMapper::setDefaultFieldsetWrapped(false)`: the default fieldset (fields added directly to the mapper) is rendered as its rows only, without the frame of a fieldset (layout node `rows` of `form.vars.austral_layout`).
 - `AustralFormType`: a stateless form type, the `FormMapper` is given in its `mapper` option; block prefix `austral_form`.
 - `FormMapperFactory` (`austral.form.mapper_factory`) and `FormHandler` (`austral.form.handler`), returning a `FormResult`.
 - Layout tree `Layout\Fieldset`, `Layout\Group`, `Layout\Modal`: ids computed from the view id (unique in each entry of a collection and in the prototype), explicit order, visibility by boolean or closure, label parameters computed with the data of the form.

@@ -368,6 +368,21 @@ final class AustralFormTypeTest extends TestCase
     self::assertSame(['title'], $layout[0]['children']);
   }
 
+  public function testTheDefaultFieldsetCanBeRenderedWithoutItsFrame(): void
+  {
+    $mapper = new FormMapper('form_austral')
+      ->setDefaultFieldsetWrapped(false)
+      ->add(TextLikeField::create('title'));
+    $mapper->addFieldset('seo', 'SEO')->add(TextLikeField::create('slug'));
+
+    self::assertFalse($mapper->isDefaultFieldsetWrapped());
+    $layout = $this->create($mapper)->createView()->vars['austral_layout'];
+
+    self::assertSame(['type' => 'rows', 'id' => 'form_austral-fieldset-default', 'name' => 'default', 'children' => ['title']], $layout[0]);
+    self::assertSame('fieldset', $layout[1]['type'], 'A fieldset of its own keeps its frame.');
+    self::assertTrue(new FormMapper('form_austral')->isDefaultFieldsetWrapped(), 'Wrapped by default.');
+  }
+
   public function testLayoutIdsFollowTheNameOfTheForm(): void
   {
     $mapper = new FormMapper('form_austral')->add(TextLikeField::create('title'));
