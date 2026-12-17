@@ -156,6 +156,20 @@ Options of every field: `label` (default `fields.<name>.entitled`, `false` for n
 A field that is not visible, or inside a node that is not visible, is not added to the form: it is neither
 rendered nor submitted, so its data is never changed.
 
+### Choices that follow another field
+
+The choices of a `SelectField` can depend on another value of the same form: `dynamic_choices` gives them for the
+data of the parent form (the object, then the submitted array), and `select_options.source` loads them again in the
+browser when the field `from` changes. The URL returns `[{"value": "…", "label": "…"}]`.
+
+```php
+Field\SelectField::create('city', [
+  'choices' => ['All' => 'all'],
+  'dynamic_choices' => fn (mixed $data): array => $this->cities($data instanceof Address ? $data->getCountry() : ($data['country'] ?? null)),
+  'select_options' => ['source' => ['url' => '/cities?country={value}', 'from' => 'country']],
+]);
+```
+
 ### Automatic constraints
 
 With `auto_constraints` (default), a field receives constraints deduced from the Doctrine mapping of the data

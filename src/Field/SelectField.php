@@ -27,7 +27,11 @@ use Symfony\Component\PropertyAccess\PropertyAccess;
  *
  * ChoiceType with the given choices (label => value), or EnumType with the option "enum" (replaces the 3.x
  * EnumField). With select_options.tag, the user can type new values: the field accepts them (choices of the
- * submitted values), and shows the current values of the object, or the values of "tag_choices".
+ * submitted values), and shows the current values of the object, or the values of "tag_choices". With
+ * "dynamic_choices" (closure receiving the data of the parent form: the object, then the submitted array, returning
+ * label => value), the choices depend on the other values of the form: they are added to "choices" when the data is
+ * set and when the form is submitted, so a submitted value is valid only if it is one of them (with
+ * select_options.source, the select loads them again in the browser).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -65,11 +69,13 @@ final class SelectField extends AbstractSelectField
       'choices' => [],
       'enum' => null,
       'tag_choices' => null,
+      'dynamic_choices' => null,
     ]);
     $resolver->setAllowedTypes('choices', 'array')
       ->setAllowedTypes('enum', ['null', 'string'])
       ->setAllowedValues('enum', static fn (?string $enum): bool => null === $enum || enum_exists($enum))
-      ->setAllowedTypes('tag_choices', ['null', \Closure::class]);
+      ->setAllowedTypes('tag_choices', ['null', \Closure::class])
+      ->setAllowedTypes('dynamic_choices', ['null', \Closure::class]);
   }
 
   /**
@@ -133,6 +139,12 @@ final class SelectField extends AbstractSelectField
   public function addToForm(FormBuilderInterface $builder, array $options): void
   {
     parent::addToForm($builder, $options);
+    if (null !== $this->options['dynamic_choices'] && null === $this->options['enum'])
+    {
+      $this->addDynamicChoices($builder, $options);
+
+      return;
+    }
     if (!$this->hasTags() || null !== $this->options['enum'])
     {
       return;
@@ -151,6 +163,40 @@ final class SelectField extends AbstractSelectField
         $this->addWithChoices($event->getForm(), $options, (array) $values);
       }
     });
+  }
+
+  /**
+   * addDynamicChoices
+   * The field added again with the choices of "dynamic_choices" for the data of the parent form: when the data is set
+   * (the object) and when the form is submitted (the submitted array).
+   *
+   * @param FormBuilderInterface<mixed> $builder
+   * @param array<string, mixed>        $options
+   *
+   * @return void
+   */
+  private function addDynamicChoices(FormBuilderInterface $builder, array $options): void
+  {
+    $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($options): void {
+      $event->getForm()->add($this->name, ChoiceType::class, ['choices' => $this->dynamicChoices($options, $event->getData())] + $options);
+    });
+    $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($options): void {
+      $event->getForm()->add($this->name, ChoiceType::class, ['choices' => $this->dynamicChoices($options, $event->getData())] + $options);
+    });
+  }
+
+  /**
+   * dynamicChoices
+   * The choices of the field ("choices"), then those of "dynamic_choices" for the data of the parent form.
+   *
+   * @param array<string, mixed> $options
+   * @param mixed                $data    the object of the parent form, or the submitted array
+   *
+   * @return array<array-key, mixed>
+   */
+  private function dynamicChoices(array $options, mixed $data): array
+  {
+    return (array) ($options['choices'] ?? []) + (array) ($this->options['dynamic_choices'])($data);
   }
 
   /**

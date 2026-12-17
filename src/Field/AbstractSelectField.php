@@ -20,8 +20,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  *
  * Base of the fields shown as a select (SelectField, EntityField), enhanced by Choices.js unless
  * select_options.enabled is false. The keys of "select_options" are the configuration of Choices.js
- * (camelCase, as Choices.js names them), plus "enabled" and "tag" read by the Austral script; they are
- * given to the script as JSON in the attribute data-select-options.
+ * (camelCase, as Choices.js names them), plus "enabled", "tag" and "source" read by the Austral script; they are
+ * given to the script as JSON in the attribute data-select-options. "source" ({url, from}): the choices are loaded
+ * again from the JSON of url ("{value}": the value of the field "from" of the same form, [{value, label}]) when the
+ * field "from" changes.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -69,6 +71,7 @@ abstract class AbstractSelectField extends Field
         'delimiter' => ', ',
         'duplicateItemsAllowed' => false,
         'shouldSort' => false,
+        'source' => null,
       ])
         ->setAllowedTypes('enabled', 'bool')
         ->setAllowedTypes('tag', 'bool')
@@ -82,7 +85,9 @@ abstract class AbstractSelectField extends Field
         ->setAllowedTypes('searchPlaceholderValue', ['null', 'string'])
         ->setAllowedTypes('delimiter', 'string')
         ->setAllowedTypes('duplicateItemsAllowed', 'bool')
-        ->setAllowedTypes('shouldSort', 'bool');
+        ->setAllowedTypes('shouldSort', 'bool')
+        ->setAllowedTypes('source', ['null', 'array'])
+        ->setAllowedValues('source', static fn (?array $source): bool => null === $source || (\is_string($source['url'] ?? null) && \is_string($source['from'] ?? null)));
     });
   }
 
@@ -104,6 +109,10 @@ abstract class AbstractSelectField extends Field
   {
     $options = $this->options['select_options'];
     unset($options['enabled']);
+    if (null === $options['source'])
+    {
+      unset($options['source']);
+    }
 
     return $options + ($this->options['multiple'] ? ['removeItemButton' => true] : []);
   }

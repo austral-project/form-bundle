@@ -87,6 +87,38 @@ final class ChoiceFieldsIntegrationTest extends TestCase
     self::assertSame('Suggested', $view['tags']->vars['choices'][0]->label);
   }
 
+  public function testDynamicChoicesFollowTheOtherValuesOfTheForm(): void
+  {
+    $references = static fn (mixed $data): array => match (\is_object($data) ? $data->category : ($data['category'] ?? null))
+    {
+      'chairs' => ['Chair A' => 'chair-a'],
+      'tables' => ['Table A' => 'table-a'],
+      default => [],
+    };
+    $product = new Product();
+    $product->category = 'chairs';
+    $form = $this->form($product, SelectField::create('category', ['Chairs' => 'chairs', 'Tables' => 'tables']), SelectField::create('reference', ['All' => 'all'], ['dynamic_choices' => $references]));
+
+    $choices = array_map(static fn ($choice): string => $choice->value, $form->createView()['reference']->vars['choices']);
+    self::assertSame(['all', 'chair-a'], array_values($choices), 'The choices of the field, then those of the object.');
+
+    $form->submit(['category' => 'tables', 'reference' => 'table-a']);
+    self::assertTrue($form->isValid(), 'The choices of the submitted values.');
+    self::assertSame('table-a', $product->reference);
+
+    $form = $this->form(new Product(), SelectField::create('category', ['Chairs' => 'chairs', 'Tables' => 'tables']), SelectField::create('reference', ['All' => 'all'], ['dynamic_choices' => $references]));
+    $form->submit(['category' => 'tables', 'reference' => 'chair-a']);
+    self::assertFalse($form->isValid(), 'A value of another category is refused.');
+  }
+
+  public function testTheSourceOfTheChoicesIsGivenToTheScript(): void
+  {
+    $options = SelectField::create('reference', [], ['select_options' => ['source' => ['url' => '/references?category={value}', 'from' => 'category']]])->getSymfonyOptions();
+
+    self::assertSame(['url' => '/references?category={value}', 'from' => 'category'], json_decode($options['attr']['data-select-options'], true, 512, \JSON_THROW_ON_ERROR)['source']);
+    self::assertArrayNotHasKey('source', json_decode(SelectField::create('reference')->getSymfonyOptions()['attr']['data-select-options'], true, 512, \JSON_THROW_ON_ERROR), 'Not given without source.');
+  }
+
   public function testTagsKeepTheFieldOptions(): void
   {
     $field = SelectField::create('tags', [], ['multiple' => true, 'select_options' => ['tag' => true], 'picto' => 'austral-picto-tag']);
@@ -128,13 +160,17 @@ final class ChoiceFieldsIntegrationTest extends TestCase
 
   /**
    * @param Product                 $product
-   * @param SelectField|ChoiceField $field
+   * @param SelectField|ChoiceField ...$fields
    *
    * @return FormInterface<mixed>
    */
-  private function form(Product $product, SelectField|ChoiceField $field): FormInterface
+  private function form(Product $product, SelectField|ChoiceField ...$fields): FormInterface
   {
-    $mapper = new FormMapper('form_austral', Product::class)->add($field);
+    $mapper = new FormMapper('form_austral', Product::class);
+    foreach ($fields as $field)
+    {
+      $mapper->add($field);
+    }
 
     return Forms::createFormFactoryBuilder()
       ->addExtension(new ValidatorExtension(Validation::createValidator()))
