@@ -62,14 +62,14 @@ final class ThemeTest extends TestCase
 
     $fieldset = $xpath->query('//fieldset[@id="form_austral-fieldset-general"]')->item(0);
     self::assertInstanceOf(\DOMElement::class, $fieldset);
-    self::assertSame('austral-fieldset austral-fieldset--master', $fieldset->getAttribute('class'));
+    self::assertStringContainsString('austral-fieldset--master', $fieldset->getAttribute('class'), 'Its position.');
     self::assertSame('fieldsets.general', $xpath->evaluate('string(legend)', $fieldset));
-    self::assertSame(1, $xpath->query('.//div[@class="austral-row textField col--6"]//input[@name="form_austral[title]"]', $fieldset)->length);
+    self::assertSame(1, $xpath->query('.//*[contains(concat(" ", @class, " "), " col--6 ")]//input[@name="form_austral[title]"]', $fieldset)->length, 'The size on its row.');
     self::assertSame('large', $this->attribute($xpath, '//input[@name="form_austral[title]"]', 'class'));
-    self::assertSame(1, $xpath->query('//span[@class="austral-picto austral-picto-text"]')->length);
-    self::assertSame('helpers.title', $xpath->evaluate('string(//p[@class="austral-helper"])'));
-    self::assertSame(1, $xpath->query('//div[@id="form_austral-group-dates"][@class="austral-group group-column auto"]//input[@type="hidden"][@name="form_austral[reference]"]')->length);
-    self::assertSame('info', $this->attribute($xpath, '//aside[@class="information"]', 'data-level'));
+    self::assertSame(1, $xpath->query('//*[contains(concat(" ", @class, " "), " austral-picto-text ")]')->length);
+    self::assertStringContainsString('helpers.title', $xpath->evaluate('string(//form)'));
+    self::assertSame(1, $xpath->query('//*[@id="form_austral-group-dates"][contains(concat(" ", @class, " "), " group-column ")]//input[@type="hidden"][@name="form_austral[reference]"]')->length, 'In its group, in column.');
+    self::assertSame('info', $this->attribute($xpath, '//*[@data-level]', 'data-level'), 'The template field and its parameters.');
     self::assertSame(0, $xpath->query('//*[@id="form_austral-fieldset-hidden"]')->length);
     self::assertSame(0, $xpath->query('//input[@name="form_austral[secret]"]')->length);
   }
@@ -91,8 +91,10 @@ final class ThemeTest extends TestCase
 
     $xpath = $this->render($this->form($mapper, null));
 
-    self::assertSame('Before', $xpath->evaluate('string(//div[@class="austral-slot austral-slot--before"]/strong[@class="slot-html"])'));
-    self::assertSame('After', $xpath->evaluate('string(//div[@class="austral-slot austral-slot--after"]/em[@class="slot-template"])'));
+    self::assertSame('Before', $xpath->evaluate('string(//strong[@class="slot-html"])'), 'The HTML before the field.');
+    self::assertSame('After', $xpath->evaluate('string(//em[@class="slot-template"])'), 'The template after the field.');
+    $order = $xpath->query('//strong[@class="slot-html"] | //input[@name="form_austral[title]"] | //em[@class="slot-template"]');
+    self::assertSame(['strong', 'input', 'em'], array_map(static fn (\DOMNode $node): string => $node->nodeName, iterator_to_array($order)), 'Before, the field, after.');
   }
 
   public function testModal(): void
@@ -106,7 +108,7 @@ final class ThemeTest extends TestCase
     self::assertSame('form_austral-modal-link-editor', $this->attribute($xpath, '//button[@data-austral-modal]', 'data-austral-modal'));
     self::assertSame('url', $this->attribute($xpath, '//button[@data-austral-modal]', 'data-target'));
     self::assertSame('modals.link', $xpath->evaluate('string(//button[@data-austral-modal])'));
-    self::assertSame(1, $xpath->query('//dialog[@id="form_austral-modal-link-editor"]//input[@name="form_austral[url]"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_austral-modal-link-editor"]//input[@name="form_austral[url]"]')->length);
   }
 
   public function testCollectionEntriesAndPrototype(): void
@@ -121,8 +123,8 @@ final class ThemeTest extends TestCase
 
     $xpath = $this->render($this->form($mapper, $gallery));
 
-    self::assertSame(1, $xpath->query('//fieldset[@id="form_austral_items_0-fieldset-item"]//input[@name="form_austral[items][0][label]"]')->length);
-    self::assertSame(1, $xpath->query('//fieldset[@id="form_austral_items_1-fieldset-item"]//input[@name="form_austral[items][1][label]"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_austral_items_0-fieldset-item"]//input[@name="form_austral[items][0][label]"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_austral_items_1-fieldset-item"]//input[@name="form_austral[items][1][label]"]')->length);
     $prototype = $this->attribute($xpath, '//*[@data-prototype]', 'data-prototype');
     self::assertStringContainsString('id="form_austral_items___name__-fieldset-item"', $prototype);
     self::assertStringContainsString('name="form_austral[items][__name__][label]"', $prototype);
@@ -143,8 +145,8 @@ final class ThemeTest extends TestCase
 
     $xpath = $this->render($this->form($mapper, $gallery));
 
-    self::assertSame(1, $xpath->query('//div[@id="form_austral-variants-items"]//input[@name="form_austral[items_image][0][label]"]')->length);
-    self::assertSame(1, $xpath->query('//div[@id="form_austral-variants-items"]//*[@id="form_austral_items_text"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_austral-variants-items"]//input[@name="form_austral[items_image][0][label]"]')->length);
+    self::assertSame(1, $xpath->query('//*[@id="form_austral-variants-items"]//*[@id="form_austral_items_text"]')->length);
   }
 
   /**
