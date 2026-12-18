@@ -133,7 +133,8 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles) |
 | `NumberField` | `NumberType`, `IntegerType` | option `integer` |
 | `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
-| `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes, colors by choice |
+| `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes in a list, colors by choice |
+| `SwitcherField` | `ChoiceType` (expanded) | radios side by side (switcher), colors by choice; `theme`: solid, soft, underline; `switcher_size`: full, compact |
 | `SelectField` | `ChoiceType`, `EnumType` | Choices.js (`select_options`), tags, option `enum` |
 | `EntityField` | `EntityType` | `entity_class`, `query_builder`, `choice_label` |
 | `DateField` | `DateType` | single text input, date picker |

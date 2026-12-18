@@ -29,6 +29,8 @@ correspondence between the 3.x API and the 4.0 API.
 - `Field` option `mcp_description` (`null` by default, `null` or `string`): the description of the field for an AI, read by mcp-bundle when the helper of the field is not enough; not given to the Symfony form type.
 - `SelectField` option `dynamic_choices` (closure receiving the data of the parent form, the object then the submitted array, returning `label => value`): choices that depend on the other values of the form, added to `choices` when the data is set and when the form is submitted, so the submitted value is still checked by Symfony.
 - `select_options.source` (`{url, from}`) of `SelectField` and `EntityField`: the select of design-bundle loads its choices again from the JSON of `url` (`[{value, label}]`, `{value}` replaced by the value of the field `from` of the same form) when the field `from` changes.
+- `SwitcherField` (`ChoiceType`, expanded): radios shown side by side as the switcher of design-bundle, with the choices and the colors of `ChoiceField` (`colors` of a choice, `choices_colors`); options `theme` (`THEME_SOLID` by default, `THEME_SOFT`, `THEME_UNDERLINE`) and `switcher_size` (`SIZE_FULL` by default, `SIZE_COMPACT`), exposed as `form.vars.austral.widget.theme` and `.size`; never `multiple`. It replaces `ChoiceField` with `direction` `vertical` and the `choiceElement` theme of the selects.
+- `AbstractChoiceField`: base of `ChoiceField` and `SwitcherField` (choices, colors, `getChoices()`, `getColorsByChoices()`, `COLORS`).
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
 - `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
@@ -75,6 +77,8 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Removed
 
+- **BREAKING** `ChoiceField`: option `direction`, constants `DIRECTION_HORIZONTAL` and `DIRECTION_VERTICAL`, key `direction` of `form.vars.austral.widget`; a `ChoiceField` is always rendered as a list of choices, the switcher is `SwitcherField`.
+- **BREAKING** `SelectField`, `EntityField` (`AbstractSelectField`): theme `THEME_CHOICE_ELEMENT` (`choiceElement`), key `direction` of the option `theme`, constants `DIRECTION_VERTICAL` and `DIRECTION_HORIZONTAL`, key `direction` of `form.vars.austral.widget`; use `SwitcherField`.
 - `FormMappers` (`austral.form.mappers`), `FormSubscriber`, `MapperElement`, `FormType` (`austral.form.type.master`), `FormTypeInterface`, the service `austral.form.mapper`.
 - `Field\Base\Field`, `Field\Base\FieldInterface`, `Field\Base\BaseSelectField`.
 - `IntegerField` (`NumberField`), `CheckboxField` (`SwitchField`), `FormTypeField` (`SymfonyField`), `EnumField` (`SelectField`), `ClockPicker` (`TimeField`), `ColorPicker` (renamed `ColorField`), `DatePicker` (renamed `DateField`), `MultiField`, `CountryField`, `AddressAutoCompleteField`.

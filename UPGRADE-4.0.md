@@ -194,9 +194,12 @@ Options and methods of the fields:
 | `SwitchField` | `switch-options.button-colors`, `.fond-colors`, `getSwitchOptions()`, `getSwitchStyles()` | `button_colors`, `background_colors` (`null` by default: colors of the theme; set `--form-toggle-indicator-color[-checked]` and `--form-toggle-background-color[-checked]`), `form.vars.austral.widget`, `getStyle()` |
 | `SelectField`, `EntityField` | `select-options`, `nullValue` | `select_options` (same Choices.js keys), `null_value` |
 | `SelectField` | `select-options.function`, `getChoicesToTagsActivated()`, `tagsActivated()` | `tag_choices`, `hasTags()` |
-| `SelectField`, `EntityField` | `getThemeName()`, `getThemeDirection()` | `form.vars.austral.widget.theme`, `.direction` |
+| `SelectField`, `EntityField` | `getThemeName()` | `form.vars.austral.widget.theme` |
+| `SelectField`, `EntityField` | `getThemeDirection()`, `theme.direction`, `DIRECTION_VERTICAL`, `DIRECTION_HORIZONTAL` | removed |
+| `SelectField`, `EntityField` | `theme.name` `THEME_CHOICE_ELEMENT` (`choiceElement`, the switcher) | `SwitcherField` (see below) |
 | `EntityField` | entity class as 2nd argument, also added to the CSS class of the select | 2nd argument unchanged (option `entity_class`), no CSS class |
-| `ChoiceField` | `styles` of a choice, `choices_styles`, `choice_style` (CSS of the 3.1 choice element, green for `true` by default), `getStylesByChoiceKey()`, `getChoiceStyle()`, `getDirection()` | `colors` of a choice and `choices_colors` (`backgroundHighlight`, `color`, `colorHover`, `colorChecked`; colors of the theme by default), `getColorsByChoices()`, `form.vars.austral.widget` |
+| `ChoiceField` | `styles` of a choice, `choices_styles`, `choice_style` (CSS of the 3.1 choice element, green for `true` by default), `getStylesByChoiceKey()`, `getChoiceStyle()` | `colors` of a choice and `choices_colors` (`backgroundHighlight`, `color`, `colorHover`, `colorChecked`; colors of the theme by default), `getColorsByChoices()`, `form.vars.austral.widget` |
+| `ChoiceField` | `direction`, `getDirection()`, `DIRECTION_HORIZONTAL`, `DIRECTION_VERTICAL` | removed: a `ChoiceField` is a list of choices; the switcher (3.1 `direction` `vertical`) is `SwitcherField` |
 | `WysiwygField` | `wysiwyg-options` | `wysiwyg_options` |
 | `ColorField` | `colorpicker-options` (`preview` and `interaction` beside `components`, `data-colorpicker-element`) | `colorpicker_options`: `swatches` (`null`: none), `components` {`preview`, `palette`, `opacity`, `hue`, `interaction` {…}} as in Pickr; the preview is the `[data-colorpicker-preview]` of the row |
 | `DateField` | `date-format`, `datepicker-options` (`format`, `weekStart`…) | `date_format` (`dd/MM/yyyy` or `yyyy-MM-dd`), `datepicker_options` (`language`, `locale` from `date_format`, `dateLimitMin`, `dateLimitMax`, `visible`) |
@@ -204,6 +207,29 @@ Options and methods of the fields:
 | `PasswordField` | `pregMatch()`, `getClassFieldSubType()` | `getMatch()`, `form.vars.austral.widget.type_class` |
 | `TemplateField` | `getVars()`, `setVars()` | `getTemplateVars()`, `setTemplateVars()` |
 | `RecaptchaField` | `secretKey`, `publicKey`, `getSecretKey()`, `getScoreLimit()`, `getScoreMessage()` | `secret_key`, `public_key` (required), `getRecaptchaConstraint()` |
+
+The switcher (radios side by side) is a field of its own, `SwitcherField`, with the choices and the colors of
+`ChoiceField`, a `theme` (`THEME_SOLID` by default, `THEME_SOFT`, `THEME_UNDERLINE`) and a `switcher_size`
+(`SIZE_FULL` by default, `SIZE_COMPACT`; `size` stays the size of the row):
+
+```php
+// Before
+ChoiceField::create('isEnabled', [
+    'choices.status.no' => false,
+    'choices.status.yes' => ['value' => true, 'colors' => ['backgroundHighlight' => 'var(--color-green-100)']],
+], ['direction' => ChoiceField::DIRECTION_VERTICAL]);
+SelectField::create('type', $choices, ['theme' => ['name' => SelectField::THEME_CHOICE_ELEMENT, 'direction' => SelectField::DIRECTION_HORIZONTAL]]);
+
+// After
+SwitcherField::create('isEnabled', [
+    'choices.status.no' => false,
+    'choices.status.yes' => ['value' => true, 'colors' => ['backgroundHighlight' => 'var(--color-green-100)']],
+]);
+SwitcherField::create('type', $choices, ['theme' => SwitcherField::THEME_SOFT, 'switcher_size' => SwitcherField::SIZE_COMPACT]);
+```
+
+A `ChoiceField` with `direction` `horizontal` (the default) only loses the option. A switcher has a single choice
+checked: a `SelectField` with `multiple` and the `choiceElement` theme becomes a `ChoiceField` with `multiple`.
 
 `UploadField`:
 

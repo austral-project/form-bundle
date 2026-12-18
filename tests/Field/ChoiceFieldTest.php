@@ -16,7 +16,6 @@ namespace Austral\FormBundle\Tests\Field;
 use Austral\FormBundle\Field\ChoiceField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 
 final class ChoiceFieldTest extends TestCase
@@ -60,9 +59,10 @@ final class ChoiceFieldTest extends TestCase
 
   public function testWidget(): void
   {
-    $widget = ChoiceField::create('status', ['a' => ['value' => 'a', 'colors' => ['color' => 'red']]], ['direction' => ChoiceField::DIRECTION_VERTICAL])->getPresentation()['widget'];
+    $widget = ChoiceField::create('status', ['a' => ['value' => 'a', 'colors' => ['color' => 'red']]])->getPresentation()['widget'];
 
-    self::assertSame(['multiple' => false, 'direction' => 'vertical', 'colors' => ['a' => ['color' => 'red']]], $widget);
+    self::assertSame(['multiple' => false, 'colors' => ['a' => ['color' => 'red']]], $widget);
+    self::assertSame('choiceField', ChoiceField::create('status', ['a' => 'a'])->getPresentation()['field_class']);
   }
 
   public function testUnknownColorRejected(): void
@@ -86,10 +86,11 @@ final class ChoiceFieldTest extends TestCase
     ChoiceField::create('status', ['a' => ['value' => 'a', 'styles' => ['color: red']]]);
   }
 
-  public function testUnknownDirectionRejected(): void
+  public function testDirectionRemoved(): void
   {
-    $this->expectException(InvalidOptionsException::class);
+    // The switcher is SwitcherField
+    $this->expectException(UndefinedOptionsException::class);
 
-    ChoiceField::create('status', ['a' => 'a'], ['direction' => 'diagonal']);
+    ChoiceField::create('status', ['a' => 'a'], ['direction' => 'vertical']);
   }
 }

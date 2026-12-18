@@ -16,6 +16,7 @@ namespace Austral\FormBundle\Tests\Form;
 use Austral\FormBundle\Constraint\DoctrineConstraintGuesser;
 use Austral\FormBundle\Field\ChoiceField;
 use Austral\FormBundle\Field\SelectField;
+use Austral\FormBundle\Field\SwitcherField;
 use Austral\FormBundle\Form\Extension\PresentationTypeExtension;
 use Austral\FormBundle\Form\Type\AustralFormType;
 use Austral\FormBundle\Mapper\FormMapper;
@@ -158,13 +159,32 @@ final class ChoiceFieldsIntegrationTest extends TestCase
     self::assertTrue($product->published);
   }
 
+  public function testSwitcher(): void
+  {
+    $product = new Product();
+
+    $form = $this->form($product, SwitcherField::create('published', [
+      'choices.no' => false,
+      'choices.yes' => ['value' => true, 'colors' => ['backgroundHighlight' => 'green']],
+    ], ['theme' => SwitcherField::THEME_SOFT]));
+    $view = $form->createView();
+    $form->submit(['published' => '1']);
+
+    self::assertTrue($view['published']->vars['expanded']);
+    self::assertFalse($view['published']->vars['multiple']);
+    self::assertSame('switcherField', $view['published']->vars['austral']['field_class']);
+    self::assertSame(['theme' => 'soft', 'size' => 'full', 'colors' => ['choices.yes' => ['backgroundHighlight' => 'green']]], $view['published']->vars['austral']['widget']);
+    self::assertTrue($form->isValid());
+    self::assertTrue($product->published);
+  }
+
   /**
-   * @param Product                 $product
-   * @param SelectField|ChoiceField ...$fields
+   * @param Product                               $product
+   * @param SelectField|ChoiceField|SwitcherField ...$fields
    *
    * @return FormInterface<mixed>
    */
-  private function form(Product $product, SelectField|ChoiceField ...$fields): FormInterface
+  private function form(Product $product, SelectField|ChoiceField|SwitcherField ...$fields): FormInterface
   {
     $mapper = new FormMapper('form_austral', Product::class);
     foreach ($fields as $field)

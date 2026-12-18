@@ -31,10 +31,6 @@ abstract class AbstractSelectField extends Field
 {
   public const string THEME_DEFAULT = 'default';
   public const string THEME_CHOICE_LIST = 'choiceList';
-  public const string THEME_CHOICE_ELEMENT = 'choiceElement';
-
-  public const string DIRECTION_VERTICAL = 'vertical';
-  public const string DIRECTION_HORIZONTAL = 'horizontal';
 
   /**
    * {@inheritdoc}
@@ -51,9 +47,8 @@ abstract class AbstractSelectField extends Field
       ->setAllowedTypes('null_value', 'bool');
 
     $resolver->setOptions('theme', static function (OptionsResolver $theme): void {
-      $theme->setDefaults(['name' => self::THEME_DEFAULT, 'direction' => null])
-        ->setAllowedValues('name', [self::THEME_DEFAULT, self::THEME_CHOICE_LIST, self::THEME_CHOICE_ELEMENT])
-        ->setAllowedValues('direction', [null, self::DIRECTION_VERTICAL, self::DIRECTION_HORIZONTAL]);
+      $theme->setDefaults(['name' => self::THEME_DEFAULT])
+        ->setAllowedValues('name', [self::THEME_DEFAULT, self::THEME_CHOICE_LIST]);
     });
 
     $resolver->setOptions('select_options', static function (OptionsResolver $select): void {
@@ -150,7 +145,6 @@ abstract class AbstractSelectField extends Field
       'multiple' => $this->options['multiple'],
       'tags' => $this->options['select_options']['tag'],
       'theme' => $this->options['theme']['name'],
-      'direction' => $this->options['theme']['direction'],
     ];
   }
 }

@@ -118,10 +118,10 @@ final class SelectFieldTest extends TestCase
     $widget = SelectField::create('tags', [], [
       'multiple' => true,
       'select_options' => ['tag' => true],
-      'theme' => ['name' => AbstractSelectField::THEME_CHOICE_LIST, 'direction' => AbstractSelectField::DIRECTION_VERTICAL],
+      'theme' => ['name' => AbstractSelectField::THEME_CHOICE_LIST],
     ])->getPresentation()['widget'];
 
-    self::assertSame(['multiple' => true, 'tags' => true, 'theme' => 'choiceList', 'direction' => 'vertical'], $widget);
+    self::assertSame(['multiple' => true, 'tags' => true, 'theme' => 'choiceList'], $widget);
     self::assertSame('selectField', SelectField::create('status')->getPresentation()['field_class']);
   }
 
@@ -137,5 +137,20 @@ final class SelectFieldTest extends TestCase
     $this->expectException(InvalidOptionsException::class);
 
     SelectField::create('status', [], ['theme' => ['name' => 'list']]);
+  }
+
+  public function testChoiceElementThemeRemoved(): void
+  {
+    // The switcher is SwitcherField
+    $this->expectException(InvalidOptionsException::class);
+
+    SelectField::create('status', [], ['theme' => ['name' => 'choiceElement']]);
+  }
+
+  public function testThemeDirectionRemoved(): void
+  {
+    $this->expectException(UndefinedOptionsException::class);
+
+    SelectField::create('status', [], ['theme' => ['name' => AbstractSelectField::THEME_CHOICE_LIST, 'direction' => 'vertical']]);
   }
 }
