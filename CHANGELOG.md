@@ -34,6 +34,7 @@ correspondence between the 3.x API and the 4.0 API.
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
 - Minimal theme `@AustralForm/form/austral_layout.html.twig`.
 - Unit, integration and rendering tests, `ContainerTest`.
+- `WysiwygField` option `wysiwyg_options.variables`: the variables the editor of design-bundle inserts as `%key%` (button "Insert a variable"): a list of `['key' => ..., 'label' => ..., 'group' => ...]` (key: letters, digits, `.`, `_`, `-`; label: the key by default; group: none by default), `false` for no variables, or `null` (default) to accept the variables given by the bundles. `acceptsVariables()` and `setVariables()` let a listener of `austral.form.field.build` give its variables to the fields that accept them (website-bundle: its configuration variables). Only the keys, labels and groups are written in `data-wysiwyg-options`, never a value; no list, `false` or an empty list: no `variables` key, no button.
 
 ### Changed
 

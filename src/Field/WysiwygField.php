@@ -14,6 +14,8 @@ declare(strict_types=1);
 namespace Austral\FormBundle\Field;
 
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
@@ -23,10 +25,20 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * editor names it), given as JSON in data-wysiwyg-options. "tagStyles" lists the CSS properties allowed per tag,
  * added to the defaults of the editor (e.g. 'tagStyles' => ['p|div' => 'background-color']).
  *
+ * "variables" lists the variables the editor can insert as %key% (button of the toolbar of design-bundle): a list
+ * of ['key' => ..., 'label' => ..., 'group' => ...] (label: the key by default, group: none by default), false for
+ * no variables, or null (default) to accept the variables given by the bundles (setVariables(), e.g. from a
+ * listener of austral.form.field.build). Only the keys, labels and groups are given to the page, never a value.
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 final class WysiwygField extends Field
 {
+  /**
+   * @var string Characters allowed in the key of a variable (between the % of the text)
+   */
+  public const string VARIABLE_KEY_PATTERN = '/^[A-Za-z0-9_.-]+$/';
+
   /**
    * @var class-string|null
    */
@@ -86,14 +98,71 @@ final class WysiwygField extends Field
           'indent' => 'austral-picto-indent-more',
         ],
         'tagStyles' => [],
+        'variables' => null,
       ])
         ->setAllowedTypes('minHeight', ['null', 'int'])
         ->setAllowedTypes('toolbar', 'array')
         ->setAllowedTypes('popover', 'array')
         ->setAllowedTypes('autoLink', 'bool')
         ->setAllowedTypes('icons', 'array')
-        ->setAllowedTypes('tagStyles', 'array');
+        ->setAllowedTypes('tagStyles', 'array')
+        ->setAllowedTypes('variables', ['null', 'bool', 'array'])
+        ->setNormalizer('variables', static function (Options $options, mixed $variables): array|false|null {
+          if (true === $variables)
+          {
+            throw new InvalidOptionsException('The option "variables" of the Wysiwyg field must be a list, false or null.');
+          }
+          if (!\is_array($variables))
+          {
+            return $variables;
+          }
+          $normalized = [];
+          foreach ($variables as $variable)
+          {
+            $key = \is_array($variable) ? ($variable['key'] ?? null) : null;
+            if (!\is_string($key) || 1 !== preg_match(self::VARIABLE_KEY_PATTERN, $key))
+            {
+              throw new InvalidOptionsException('Each variable of the Wysiwyg field needs a "key" made of letters, digits, ".", "_" or "-".');
+            }
+            $label = $variable['label'] ?? $key;
+            $group = $variable['group'] ?? null;
+            $normalized[] = [
+              'key' => $key,
+              'label' => \is_scalar($label) ? (string) $label : $key,
+              'group' => \is_scalar($group) ? (string) $group : null,
+            ];
+          }
+
+          return $normalized;
+        });
     });
+  }
+
+  /**
+   * acceptsVariables
+   * Whether the field takes the variables given by the bundles: true while "variables" is null.
+   *
+   * @return bool
+   */
+  public function acceptsVariables(): bool
+  {
+    return null === $this->options['wysiwyg_options']['variables'];
+  }
+
+  /**
+   * setVariables
+   * Sets the variables of the editor, the other options of the editor being kept.
+   *
+   * @param array<int, array{key: string, label?: string, group?: string|null}>|false|null $variables
+   *
+   * @return $this
+   */
+  public function setVariables(array|false|null $variables): static
+  {
+    $wysiwygOptions = $this->options['wysiwyg_options'];
+    $wysiwygOptions['variables'] = $variables;
+
+    return $this->setOptions(['wysiwyg_options' => $wysiwygOptions]);
   }
 
   /**
@@ -108,6 +177,11 @@ final class WysiwygField extends Field
     if ([] === $wysiwygOptions['tagStyles'])
     {
       unset($wysiwygOptions['tagStyles']);
+    }
+    // No list of variables (null, false or empty): no button in the editor.
+    if (!\is_array($wysiwygOptions['variables']) || [] === $wysiwygOptions['variables'])
+    {
+      unset($wysiwygOptions['variables']);
     }
     $options['attr']['data-wysiwyg-options'] = json_encode($wysiwygOptions, \JSON_THROW_ON_ERROR);
 

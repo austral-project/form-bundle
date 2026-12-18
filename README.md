@@ -130,7 +130,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 |-------|--------------|-------|
 | `TextField` | `TextType` | |
 | `TextareaField` | `TextareaType` | height: `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` |
-| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor |
+| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles) |
 | `NumberField` | `NumberType`, `IntegerType` | option `integer` |
 | `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
 | `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes, colors by choice |
