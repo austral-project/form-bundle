@@ -229,6 +229,28 @@ final class FieldTest extends TestCase
     self::assertNull($presentation['before']);
   }
 
+  public function testTheBoxesOfTheSlotsHaveNoBackgroundByDefault(): void
+  {
+    $presentation = TextLikeField::create('title', ['before' => 'https://'])->getPresentation();
+
+    self::assertFalse($presentation['before_background']);
+    self::assertFalse($presentation['after_background']);
+  }
+
+  public function testTheBoxesOfTheSlotsCanHaveABackground(): void
+  {
+    $presentation = TextLikeField::create('price', ['after' => '€', 'before_background' => true, 'after_background' => true])->getPresentation();
+
+    self::assertTrue($presentation['before_background']);
+    self::assertTrue($presentation['after_background']);
+  }
+
+  public function testTheBackgroundOfASlotIsABoolean(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+    TextLikeField::create('price', ['after_background' => 'yes']);
+  }
+
   public function testMcpDescriptionIsNullByDefault(): void
   {
     self::assertNull(TextLikeField::create('title')->getOption('mcp_description'));

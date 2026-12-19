@@ -18,6 +18,7 @@ use Austral\FormBundle\Constraint\DoctrineConstraintGuesser;
 use Austral\FormBundle\DependencyInjection\AustralFormExtension;
 use Austral\FormBundle\Form\Extension\PresentationTypeExtension;
 use Austral\FormBundle\Form\Type\AustralFormType;
+use Austral\FormBundle\Form\Type\PhoneType;
 use Austral\FormBundle\Handler\FormHandler;
 use Austral\FormBundle\Mapper\FormMapperFactory;
 use Austral\FormBundle\Validator\RecaptchaValidator;
@@ -127,6 +128,7 @@ final class ContainerTest extends TestCase
 
     self::assertSame([[]], $container->getDefinition(AustralFormType::class)->getTag('form.type'));
     self::assertSame([[]], $container->getDefinition(PresentationTypeExtension::class)->getTag('form.type_extension'));
+    self::assertSame([[]], $container->getDefinition(PhoneType::class)->getTag('form.type'));
   }
 
   public function testTheValidatorIsTagged(): void
@@ -172,6 +174,7 @@ final class ContainerTest extends TestCase
     return [
       DoctrineConstraintGuesser::class,
       AustralFormType::class,
+      PhoneType::class,
       PresentationTypeExtension::class,
       FormMapperFactory::class,
       FormHandler::class,

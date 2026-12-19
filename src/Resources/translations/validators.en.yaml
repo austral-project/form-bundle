@@ -1,0 +1,6 @@
+# Messages of the constraints of form-bundle (domain validators).
+errors:
+  phone:
+    number:                                     The phone number has digits, spaces and the signs + ( ) . / - only.
+    full:                                       The international phone number is not valid.
+    country:                                    The country of the phone number is not valid.

@@ -131,7 +131,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `TextField` | `TextType` | |
 | `TextareaField` | `TextareaType` | height: `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` |
 | `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles) |
-| `NumberField` | `NumberType`, `IntegerType` | option `integer` |
+| `NumberField` | `NumberType`, `IntegerType` | option `integer`; buttons − / + (`counter`, on by default), `min`, `max`, `step` |
 | `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
 | `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes in a list, colors by choice |
 | `SwitcherField` | `ChoiceType` (expanded) | radios side by side (switcher), colors by choice; `theme`: solid, soft, underline; `switcher_size`: full, compact |
@@ -141,6 +141,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `TimeField` | `TimeType` | single text input, timepicker |
 | `ColorField` | `TextType` | color picker |
 | `PasswordField` | `RepeatedType`, `PasswordType` | `repeat`, `match` (Regex) |
+| `PhoneField` | `PhoneType` (`TelType`) | input `tel`; `full_field` / `country_field`: hidden fields of the international number and of the country; `default_country` |
 | `UploadField` | `FileType` | size, MIME types, image sizes, croppers |
 | `RecaptchaField` | `HiddenType` | reCAPTCHA v2 / v3, always validated |
 | `CollectionEmbedField` | `CollectionType` | entries built from a mapper, variants |
@@ -171,12 +172,55 @@ Field\SelectField::create('city', [
 ]);
 ```
 
+### Numbers
+
+`NumberField` is a `NumberType`, or an `IntegerType` with `integer`. With `counter` (`true` by default, for an integer
+as for a decimal number), the theme of design-bundle renders a button − before the input and a button + after it:
+they remove / add `step` (`1` by default, also for a decimal number: the `scale` of `NumberType`, in `form_options`,
+does not change it), without going under `min` or over `max` (`int`, `float` or `null`: no bound). `counter: false`
+renders the input alone. The slots `before` / `after` of the field stay, between the buttons and the input. With
+`auto_constraints`, `min` / `max` are checked on the server too (`Range`). For an integer field, `min`, `max` and
+`step` are whole numbers; `max` is not under `min`, `step` is greater than 0.
+
+```php
+Field\NumberField::create('quantity', ['integer' => true, 'min' => 1, 'max' => 10]);
+Field\NumberField::create('rating', ['min' => 0, 'max' => 5, 'step' => 0.5]);
+Field\NumberField::create('price', ['counter' => false, 'form_options' => ['scale' => 2]]);
+```
+
+### Phone numbers
+
+`PhoneField` is an input `tel` (`PhoneType`, block prefix `austral_phone`) for the number typed. With `full_field`
+and `country_field`, it adds two hidden fields (`HiddenType`) next to it, in the same form: the international number
+(E.164, `+33612345678`) and the country of the number (ISO 3166-1 alpha-2, lowercase, `fr`). The phone script of
+design-bundle (intl-tel-input) fills them in the browser. Each one is mapped on the property of its name, or read and
+written by the options given in `full_field_options` / `country_field_options` (any option of `HiddenType`: `getter`,
+`setter`, `property_path`, `attr`...). Without these options, the field is a single input. `default_country` (two
+letters, `null` by default) is the country shown when the field has no country yet.
+
+```php
+Field\PhoneField::create('phone', [
+  'full_field' => 'phoneFull',
+  'country_field' => 'phoneCountry',
+  'default_country' => 'fr',
+]);
+```
+
+The hidden fields keep their errors (no bubbling): the themes show them in the row of the field, where they render
+the hidden fields too. A form that already has a field with the name of a hidden field throws a `LogicException`.
+
+With `auto_constraints`, the values are checked without library of phone numbers (no new dependency): the number
+typed has digits, spaces and `+ ( ) . / -` only (30 characters at most, `errors.phone.number`), the international
+number is `+` and 2 to 15 digits (`errors.phone.full`), the country two lowercase letters (`errors.phone.country`).
+Empty values are valid. Whether the number exists in its country is not checked: the script of design-bundle does it
+in the browser. The messages are translated in the domain `validators` (en, fr).
+
 ### Automatic constraints
 
 With `auto_constraints` (default), a field receives constraints deduced from the Doctrine mapping of the data
 class (`DoctrineConstraintGuesser`): `NotNull` for a required field or a column that is not nullable, `Length`
 for a string column, `Type` / `DateTime` and `UniqueEntity` for a text field. Some fields add their own, computed
-after the `field.build` event: `File` and `Image` for `UploadField`, `Regex` for `PasswordField`. A `NotNull`
+after the `field.build` event: `File` and `Image` for `UploadField`, `Regex` for `PasswordField` and `PhoneField`, `Range` for a `NumberField` with `min` / `max`. A `NotNull`
 constraint makes the field required.
 
 ### Collections
@@ -243,7 +287,9 @@ display order.
 **`form.vars.austral`**, on each field: `picto`, `helper`, `size`, `class`, `container_class`, `field_class`
 (short class name in camelCase, `textField`), `label_position`, `before`, `after` (`html`, `template`,
 `component`, `parameters`), `template`, `template_vars` and `widget` (display data of the field). `null` on a
-form type that is not an Austral field.
+form type that is not an Austral field. For a `NumberField`, `widget` has `counter`, `min`, `max` and `step`. For a `PhoneField`, `widget` has `full_field`, `country_field`, `default_country`, and
+`key` (the id of the input, common to the three inputs), `full_id` and `country_id` (ids of the hidden fields, `null`
+without them), added by `PhoneType` to the view.
 
 **`form.vars.austral_entry`**, on each entry of a `CollectionEmbedField`: `sortable` (position of the entry).
 

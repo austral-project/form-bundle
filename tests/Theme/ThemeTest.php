@@ -15,6 +15,7 @@ namespace Austral\FormBundle\Tests\Theme;
 
 use Austral\FormBundle\Constraint\DoctrineConstraintGuesser;
 use Austral\FormBundle\Field\CollectionEmbedField;
+use Austral\FormBundle\Field\PhoneField;
 use Austral\FormBundle\Field\SymfonyField;
 use Austral\FormBundle\Field\TemplateField;
 use Austral\FormBundle\Field\TextField;
@@ -23,6 +24,7 @@ use Austral\FormBundle\Form\Type\AustralFormType;
 use Austral\FormBundle\Layout\Fieldset;
 use Austral\FormBundle\Layout\Group;
 use Austral\FormBundle\Mapper\FormMapper;
+use Austral\FormBundle\Tests\Fixtures\Contact;
 use Austral\FormBundle\Tests\Fixtures\Gallery;
 use Austral\FormBundle\Tests\Fixtures\GalleryItem;
 use PHPUnit\Framework\TestCase;
@@ -80,6 +82,20 @@ final class ThemeTest extends TestCase
 
     self::assertSame('novalidate', $this->attribute($xpath, '//form', 'novalidate'));
     self::assertSame(0, $xpath->query('//div[@novalidate]')->length);
+  }
+
+  public function testThePhoneFieldAndItsHiddenFieldsInItsRow(): void
+  {
+    $mapper = new FormMapper('form_austral', Contact::class)
+      ->add(PhoneField::create('phone', ['full_field' => 'phoneFull', 'country_field' => 'phoneCountry']));
+
+    $xpath = $this->render($this->form($mapper, new Contact()));
+
+    self::assertSame('tel', $this->attribute($xpath, '//input[@name="form_austral[phone]"]', 'type'));
+    $row = '//*[contains(concat(" ", @class, " "), " phoneField ")]';
+    self::assertSame(1, $xpath->query($row.'//input[@type="hidden"][@name="form_austral[phoneFull]"]')->length, 'In the row of the field.');
+    self::assertSame(1, $xpath->query($row.'//input[@type="hidden"][@name="form_austral[phoneCountry]"]')->length);
+    self::assertSame(1, $xpath->query('//input[@name="form_austral[phoneFull]"]')->length, 'Not rendered again by form_rest().');
   }
 
   public function testSlots(): void

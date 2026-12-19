@@ -24,6 +24,10 @@ services:
     tags:
       - { name: form.type_extension }
 
+  Austral\FormBundle\Form\Type\PhoneType:
+    tags:
+      - { name: form.type }
+
 ##### Mapper factory
   Austral\FormBundle\Mapper\FormMapperFactory:
     arguments:

@@ -50,6 +50,15 @@
         <p class="austral-helper">{{ austral.helper|trans({}, translation_domain) }}</p>
       {%- endif -%}
       {{- form_errors(form) -}}
+      {#- PhoneField: its hidden fields (international number, country) in its row, with their errors -#}
+      {%- if austral.field_class == 'phoneField' and form.parent is not null -%}
+        {%- for hidden_name in [austral.widget.full_field ?? null, austral.widget.country_field ?? null] -%}
+          {%- if hidden_name is not null and form.parent.children[hidden_name] is defined -%}
+            {{- form_widget(form.parent.children[hidden_name]) -}}
+            {{- form_errors(form.parent.children[hidden_name]) -}}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
       {{- austral_macros.slot(austral.after, form, 'after') -}}
     </div>
   {%- else -%}

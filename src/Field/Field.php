@@ -98,6 +98,9 @@ abstract class Field
       'label_position' => 'external',
       'before' => null,
       'after' => null,
+      // Box of the slot before / after the value with a background
+      'before_background' => false,
+      'after_background' => false,
       'template' => null,
       'template_vars' => [],
       'visible' => true,
@@ -123,6 +126,8 @@ abstract class Field
       ->setAllowedTypes('label_position', 'string')
       ->setAllowedTypes('before', ['null', 'string', 'array'])
       ->setAllowedTypes('after', ['null', 'string', 'array'])
+      ->setAllowedTypes('before_background', 'bool')
+      ->setAllowedTypes('after_background', 'bool')
       ->setAllowedTypes('template', ['null', 'string'])
       ->setAllowedTypes('template_vars', 'array')
       ->setAllowedTypes('visible', ['bool', 'callable', 'array'])
@@ -592,6 +597,8 @@ abstract class Field
       'label_position' => $this->options['label_position'],
       'before' => $this->options['before'],
       'after' => $this->options['after'],
+      'before_background' => $this->options['before_background'],
+      'after_background' => $this->options['after_background'],
       'template' => $this->options['template'],
       'template_vars' => $this->options['template_vars'],
       'widget' => $this->getWidget(),

@@ -93,6 +93,45 @@ final class FieldsIntegrationTest extends TestCase
     self::assertContains('hidden', $view['reference']->vars['block_prefixes']);
   }
 
+  public function testTheBoundsOfANumberAreCheckedOnTheServer(): void
+  {
+    // min / max of a NumberField: Range with "auto_constraints", the counter, its bounds and its step in the view
+    $form = $this->numberForm(NumberField::create('stock', ['integer' => true, 'min' => 0, 'max' => 10]));
+    $form->submit(['stock' => '11']);
+
+    self::assertTrue($form->isSynchronized());
+    self::assertFalse($form->isValid());
+    self::assertCount(1, $form->get('stock')->getErrors());
+    self::assertSame(['counter' => true, 'min' => 0, 'max' => 10, 'step' => 1], $form->createView()['stock']->vars['austral']['widget']);
+
+    $form = $this->numberForm(NumberField::create('stock', ['integer' => true, 'min' => 0, 'max' => 10]));
+    $form->submit(['stock' => '10']);
+    self::assertTrue($form->isValid(), 'The bound itself is allowed.');
+
+    $form = $this->numberForm(NumberField::create('stock', ['integer' => true, 'min' => 0, 'max' => 10, 'auto_constraints' => false]));
+    $form->submit(['stock' => '11']);
+    self::assertTrue($form->isValid(), 'Without auto_constraints, no Range.');
+  }
+
+  /**
+   * A form with a single number field.
+   *
+   * @param NumberField $field
+   *
+   * @return FormInterface<mixed>
+   */
+  private function numberForm(NumberField $field): FormInterface
+  {
+    $mapper = new FormMapper('form_austral', Product::class)->add($field);
+
+    return Forms::createFormFactoryBuilder()
+      ->addExtension(new ValidatorExtension(Validation::createValidator()))
+      ->addType(new AustralFormType(new DoctrineConstraintGuesser()))
+      ->addTypeExtension(new PresentationTypeExtension())
+      ->getFormFactory()
+      ->createNamed($mapper->getName(), AustralFormType::class, new Product(), ['mapper' => $mapper]);
+  }
+
   /**
    * @param Product $product
    *

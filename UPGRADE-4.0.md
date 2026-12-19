@@ -150,6 +150,15 @@ The base class is `Austral\FormBundle\Field\Field` (`Field\Base\Field`, `Field\B
 | `MultiField` | removed: use a `Group` |
 | `CountryField`, `AddressAutoCompleteField` | removed |
 
+A `NumberField` (`IntegerField` of 3.1 included) is rendered with a button − and a button + around its input by the
+theme of design-bundle, by default; the buttons a project added itself with `before` / `after` are now rendered twice:
+remove them, or give `'counter' => false`. The bounds and the step are options of the field instead of attributes:
+
+```diff
+- NumberField::create('quantity', ['integer' => true, 'attr' => ['inputmode' => 'numeric', 'data-number-min' => 1, 'data-number-max' => 10], 'before' => $minus, 'after' => $plus]);
++ NumberField::create('quantity', ['integer' => true, 'min' => 1, 'max' => 10]);
+```
+
 The options are on a single level and an unknown option throws:
 
 | 3.1 | 4.0 |
