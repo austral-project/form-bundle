@@ -136,7 +136,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes in a list, colors by choice |
 | `SwitcherField` | `ChoiceType` (expanded) | radios side by side (switcher), colors by choice; `theme`: solid, soft, underline; `switcher_size`: full, compact |
 | `SelectField` | `ChoiceType`, `EnumType` | Choices.js (`select_options`), tags, option `enum` |
-| `EntityField` | `EntityType` | `entity_class`, `query_builder`, `choice_label` |
+| `EntityField` | `EntityType` | `entity_class`, `query_builder`, `choice_label`; create / edit an object in a modal (`allow`, `admin_module`, `create_url`, `edit_url`) |
 | `DateField` | `DateType` | single text input, date picker |
 | `TimeField` | `TimeType` | single text input, timepicker |
 | `ColorField` | `TextType` | color picker |
@@ -171,6 +171,24 @@ Field\SelectField::create('city', [
   'select_options' => ['source' => ['url' => '/cities?country={value}', 'from' => 'country']],
 ]);
 ```
+
+### Create or edit an entity in a modal
+
+Next to an `EntityField`, the admin can open the form of the admin module of the entity in a modal: a button to
+create an object (added and selected in the select once saved) and a button to edit a selected one. `allow.create`
+and `allow.edit` are `true` by default. `admin_module` is the key of the module when several modules manage the
+entity class.
+
+```php
+Field\EntityField::create('tags', Tag::class, ['multiple' => true, 'allow' => ['create' => false]]);
+Field\EntityField::create('author', User::class, ['admin_module' => 'editor']);
+```
+
+form-bundle checks no right and builds no URL: the admin fills `create_url` / `edit_url` when the field is built
+(`austral.form.field.build`). `edit_url` contains the token `__id__`, replaced by the script with the value of the
+selected option. With a URL and its `allow` option on, the select gets `data-entity-create` / `data-entity-edit`, and
+`form.vars.austral.widget` has `create_url` / `edit_url`. Without URL, nothing is rendered. An expanded field
+(`form_options.expanded`: checkboxes or radios) has no button: both URLs are `null`.
 
 ### Numbers
 
@@ -280,14 +298,15 @@ display order.
 | `children` | fieldset, group, modal, variants | names of the fields (render them with `form_row(form[name])`) or nodes |
 | `position`, `theme`, `collapse`, `show_label`, `label_parameters` | fieldset | `label_parameters` are computed with the data of the form (of the entry) |
 | `direction`, `size`, `style` | group | CSS classes |
-| `fieldname`, `modal`, `button` | modal | `button`: `label`, `picto`, `class`, `data` |
+| `fieldname`, `modal`, `button` | modal | `button`: `label`, `picto` (`austral-picto/edit` by default), `class`, `data`, and the options of `Austral:Button` of design-bundle, `null` for its default: `size` (`default`, `lg`, `md`, `sm`, `xs`), `theme`, `color`, `align` (`default`, `centered`, `extended`), `full`, `hide_label` (the label read only by the screen readers) |
 | `template`, `template_vars`, `austral` | template | display-only field |
 | `austral` | variants | presentation of the container (`widget.choices`: choices by category) |
 
 **`form.vars.austral`**, on each field: `picto`, `helper`, `size`, `class`, `container_class`, `field_class`
 (short class name in camelCase, `textField`), `label_position`, `before`, `after` (`html`, `template`,
 `component`, `parameters`), `template`, `template_vars` and `widget` (display data of the field). `null` on a
-form type that is not an Austral field. For a `NumberField`, `widget` has `counter`, `min`, `max` and `step`. For a `PhoneField`, `widget` has `full_field`, `country_field`, `default_country`, and
+form type that is not an Austral field. For a `NumberField`, `widget` has `counter`, `min`, `max` and `step`. For an `EntityField`, `widget` has
+`multiple`, `tags`, `theme`, `create_url` and `edit_url` (`null` when off or not filled). For a `PhoneField`, `widget` has `full_field`, `country_field`, `default_country`, and
 `key` (the id of the input, common to the three inputs), `full_id` and `country_id` (ids of the hidden fields, `null`
 without them), added by `PhoneType` to the view.
 

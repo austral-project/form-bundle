@@ -350,7 +350,7 @@ final class AustralFormTypeTest extends TestCase
     self::assertSame('summary', $modal['fieldname']);
     self::assertSame(['summary'], $modal['children']);
     self::assertSame('Edit', $modal['button']['label']);
-    self::assertSame('austral-picto-edit', $modal['button']['picto']);
+    self::assertSame('austral-picto/edit', $modal['button']['picto']);
   }
 
   public function testLayoutSkipsInvisibleFields(): void

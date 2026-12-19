@@ -20,6 +20,7 @@ use Austral\FormBundle\Layout\Modal;
 use Austral\FormBundle\Mapper\FormMapper;
 use Austral\FormBundle\Tests\Fixtures\TextLikeField;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
 
 final class LayoutTest extends TestCase
@@ -183,7 +184,26 @@ final class LayoutTest extends TestCase
     self::assertSame('link', $modal->getFieldname());
     self::assertSame('modal.link', $modal->getLabel());
     self::assertSame(['class' => 'modal-large', 'template' => null], $modal->getModalOptions());
-    self::assertSame(['label' => 'button.edit', 'picto' => 'austral-picto-edit', 'class' => 'button-picto', 'data' => []], $modal->getButton());
+    self::assertSame(['label' => 'button.edit', 'picto' => 'austral-picto/edit', 'class' => 'button-picto', 'data' => [], 'size' => null, 'theme' => null, 'color' => null, 'align' => null, 'full' => null, 'hide_label' => null], $modal->getButton());
+  }
+
+  public function testTheButtonOfAModalTakesTheOptionsOfTheButton(): void
+  {
+    $modal = new FormMapper()->addModal('linkEditor', null, [
+      'button' => ['size' => 'sm', 'theme' => 'outline', 'color' => 'secondary', 'align' => 'default', 'full' => true, 'hide_label' => true],
+    ]);
+
+    self::assertSame(
+      ['size' => 'sm', 'theme' => 'outline', 'color' => 'secondary', 'align' => 'default', 'full' => true, 'hide_label' => true],
+      array_intersect_key($modal->getButton(), array_flip(['size', 'theme', 'color', 'align', 'full', 'hide_label']))
+    );
+  }
+
+  public function testTheButtonOfAModalRejectsAnUnknownSize(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+
+    new FormMapper()->addModal('linkEditor', null, ['button' => ['size' => 'xxl']]);
   }
 
   public function testModalRejectsAnUnknownOption(): void

@@ -19,7 +19,9 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * Austral Modal.
  *
- * A modal opened by a button. When a field name is given, the button is shown next to this field.
+ * A modal opened by a button. When a field name is given, the button is shown next to this field. The options of the
+ * button follow those of Austral:Button (design-bundle): size, theme, color, align, full and hide_label (the label
+ * kept for the screen readers), null for the default of the button.
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -28,7 +30,7 @@ class Modal extends LayoutNode
   public const string TYPE = 'modal';
 
   /**
-   * @var array{modal: array{class: ?string, template: ?string}, button: array{label: ?string, picto: ?string, class: ?string, data: array<string, mixed>}}
+   * @var array{modal: array{class: ?string, template: ?string}, button: array{label: ?string, picto: ?string, class: ?string, data: array<string, mixed>, size: ?string, theme: ?string, color: ?string, align: ?string, full: ?bool, hide_label: ?bool}}
    */
   protected array $options;
 
@@ -50,11 +52,30 @@ class Modal extends LayoutNode
         ->setAllowedTypes('template', ['null', 'string']);
     });
     $resolver->setOptions('button', static function (OptionsResolver $button): void {
-      $button->setDefaults(['label' => null, 'picto' => 'austral-picto-edit', 'class' => 'button-picto', 'data' => []])
+      $button->setDefaults([
+        'label' => null,
+        'picto' => 'austral-picto/edit',
+        'class' => 'button-picto',
+        'data' => [],
+        'size' => null,
+        'theme' => null,
+        'color' => null,
+        'align' => null,
+        'full' => null,
+        'hide_label' => null,
+      ])
         ->setAllowedTypes('label', ['null', 'string'])
         ->setAllowedTypes('picto', ['null', 'string'])
         ->setAllowedTypes('class', ['null', 'string'])
-        ->setAllowedTypes('data', 'array');
+        ->setAllowedTypes('data', 'array')
+        ->setAllowedTypes('size', ['null', 'string'])
+        ->setAllowedValues('size', [null, 'default', 'lg', 'md', 'sm', 'xs'])
+        ->setAllowedTypes('theme', ['null', 'string'])
+        ->setAllowedTypes('color', ['null', 'string'])
+        ->setAllowedTypes('align', ['null', 'string'])
+        ->setAllowedValues('align', [null, 'default', 'centered', 'extended'])
+        ->setAllowedTypes('full', ['null', 'bool'])
+        ->setAllowedTypes('hide_label', ['null', 'bool']);
     });
     $this->options = $resolver->resolve($options);
   }
@@ -76,7 +97,7 @@ class Modal extends LayoutNode
   }
 
   /**
-   * @return array{label: ?string, picto: ?string, class: ?string, data: array<string, mixed>}
+   * @return array{label: ?string, picto: ?string, class: ?string, data: array<string, mixed>, size: ?string, theme: ?string, color: ?string, align: ?string, full: ?bool, hide_label: ?bool}
    */
   public function getButton(): array
   {
