@@ -13,7 +13,7 @@
  #   twig:
  #     form_themes: ['@AustralForm/form/austral_layout.html.twig']
  #
- # A slot (before / after) with a "component" is not rendered here: Twig components belong to design-bundle.
+ # A slot (before / after / outside) with a "component" is not rendered here: Twig components belong to design-bundle.
  #}
 {% use 'form_div_layout.html.twig' with form_row as base_form_row %}
 
@@ -60,6 +60,7 @@
         {%- endfor -%}
       {%- endif -%}
       {{- austral_macros.slot(austral.after, form, 'after') -}}
+      {{- austral_macros.slot(austral.outside, form, 'outside') -}}
     </div>
   {%- else -%}
     {{- block('base_form_row') -}}

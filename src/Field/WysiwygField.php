@@ -30,6 +30,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * no variables, or null (default) to accept the variables given by the bundles (setVariables(), e.g. from a
  * listener of austral.form.field.build). Only the keys, labels and groups are given to the page, never a value.
  *
+ * "linkSelector" (false by default) adds the button "Internal link" to the toolbar of design-bundle: it asks the
+ * component that offers the links to choose (e.g. the selector of the internal links of content-block-bundle) for a
+ * link, inserted in the text.
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 final class WysiwygField extends Field
@@ -99,6 +103,7 @@ final class WysiwygField extends Field
         ],
         'tagStyles' => [],
         'variables' => null,
+        'linkSelector' => false,
       ])
         ->setAllowedTypes('minHeight', ['null', 'int'])
         ->setAllowedTypes('toolbar', 'array')
@@ -106,6 +111,7 @@ final class WysiwygField extends Field
         ->setAllowedTypes('autoLink', 'bool')
         ->setAllowedTypes('icons', 'array')
         ->setAllowedTypes('tagStyles', 'array')
+        ->setAllowedTypes('linkSelector', 'bool')
         ->setAllowedTypes('variables', ['null', 'bool', 'array'])
         ->setNormalizer('variables', static function (Options $options, mixed $variables): array|false|null {
           if (true === $variables)
@@ -182,6 +188,11 @@ final class WysiwygField extends Field
     if (!\is_array($wysiwygOptions['variables']) || [] === $wysiwygOptions['variables'])
     {
       unset($wysiwygOptions['variables']);
+    }
+    // Without the link selector: no button in the editor.
+    if (!$wysiwygOptions['linkSelector'])
+    {
+      unset($wysiwygOptions['linkSelector']);
     }
     $options['attr']['data-wysiwyg-options'] = json_encode($wysiwygOptions, \JSON_THROW_ON_ERROR);
 

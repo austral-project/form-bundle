@@ -44,6 +44,7 @@ final class PresentationTypeExtension extends AbstractTypeExtension
     'label_position' => 'external',
     'before' => null,
     'after' => null,
+    'outside' => null,
     'before_background' => false,
     'after_background' => false,
     'template' => null,

@@ -12,6 +12,8 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
+- Field option `outside`: a slot (HTML, template or Twig component, as `before` / `after`) under the box of the field, in its row (`form.vars.austral.outside`; the minimal theme renders it at the end of the row, after the errors).
+- `WysiwygField`: option `wysiwyg_options.linkSelector` (`false` by default), the button "Internal link" of the editor of design-bundle, which asks the component that offers the links to choose (the selector of the internal links of content-block-bundle) for a link inserted in the text; left out of `data-wysiwyg-options` when `false`.
 - Options `before_background` and `after_background` of `Field` (`bool`, `false` by default): the box of the slot before / after the value with a background; keys of `form.vars.austral` (`PresentationTypeExtension::DEFAULTS`)
 - `FormMapper::setDefaultFieldsetWrapped(false)`: the default fieldset (fields added directly to the mapper) is rendered as its rows only, without the frame of a fieldset (layout node `rows` of `form.vars.austral_layout`).
 - `AustralFormType`: a stateless form type, the `FormMapper` is given in its `mapper` option; block prefix `austral_form`.

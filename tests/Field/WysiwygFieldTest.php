@@ -77,6 +77,24 @@ final class WysiwygFieldTest extends TestCase
     WysiwygField::create('content', ['wysiwyg_options' => ['tagStyles' => 'color']]);
   }
 
+  public function testTheLinkSelectorIsGivenOnlyWhenAsked(): void
+  {
+    $default = json_decode(WysiwygField::create('content')->getSymfonyOptions()['attr']['data-wysiwyg-options'], true, 512, \JSON_THROW_ON_ERROR);
+    $asked = json_decode(WysiwygField::create('content', ['wysiwyg_options' => ['linkSelector' => true]])->getSymfonyOptions()['attr']['data-wysiwyg-options'], true, 512, \JSON_THROW_ON_ERROR);
+
+    self::assertIsArray($default);
+    self::assertArrayNotHasKey('linkSelector', $default, 'No button without the option.');
+    self::assertIsArray($asked);
+    self::assertTrue($asked['linkSelector']);
+  }
+
+  public function testTheLinkSelectorMustBeABoolean(): void
+  {
+    $this->expectException(InvalidOptionsException::class);
+
+    WysiwygField::create('content', ['wysiwyg_options' => ['linkSelector' => 'yes']]);
+  }
+
   public function testNoVariablesByDefault(): void
   {
     $field = WysiwygField::create('content');

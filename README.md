@@ -130,7 +130,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 |-------|--------------|-------|
 | `TextField` | `TextType` | |
 | `TextareaField` | `TextareaType` | height: `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` |
-| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles) |
+| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles); `linkSelector` (`false`): the button "Internal link", which asks the component that offers the links (the selector of content-block-bundle) for a link inserted in the text |
 | `NumberField` | `NumberType`, `IntegerType` | option `integer`; buttons − / + (`counter`, on by default), `min`, `max`, `step` |
 | `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
 | `ChoiceField` | `ChoiceType` (expanded) | radios or checkboxes in a list, colors by choice |
@@ -151,7 +151,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 Options of every field: `label` (default `fields.<name>.entitled`, `false` for none), `required`, `attr`,
 `row_attr` (attributes of the row of the field, the `row_attr` of Symfony: `['class' => 'my-row', 'data-x' => '1']`),
 `constraints`, `mapped`, `getter`, `setter`, `placeholder`, `picto`, `helper`, `size`, `class`,
-`container_class`, `label_position`, `before` / `after` (HTML, template or Twig component), `template`,
+`container_class`, `label_position`, `before` / `after` (HTML, template or Twig component, in the box of the field), `outside` (the same, under the box, in the row of the field), `template`,
 `template_vars`, `visible` (boolean, closure, or `[callable, ...arguments]`), `auto_constraints` and
 `form_options` (given as they are to the Symfony type, they win over the shortcuts). An unknown option throws.
 
@@ -303,7 +303,7 @@ display order.
 | `austral` | variants | presentation of the container (`widget.choices`: choices by category) |
 
 **`form.vars.austral`**, on each field: `picto`, `helper`, `size`, `class`, `container_class`, `field_class`
-(short class name in camelCase, `textField`), `label_position`, `before`, `after` (`html`, `template`,
+(short class name in camelCase, `textField`), `label_position`, `before`, `after`, `outside` (`html`, `template`,
 `component`, `parameters`), `template`, `template_vars` and `widget` (display data of the field). `null` on a
 form type that is not an Austral field. For a `NumberField`, `widget` has `counter`, `min`, `max` and `step`. For an `EntityField`, `widget` has
 `multiple`, `tags`, `theme`, `create_url` and `edit_url` (`null` when off or not filled). For a `PhoneField`, `widget` has `full_field`, `country_field`, `default_country`, and

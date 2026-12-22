@@ -206,10 +206,12 @@ final class FieldTest extends TestCase
 
   public function testSlotsAreNormalized(): void
   {
-    $field = TextLikeField::create('title', ['before' => '<span>€</span>', 'after' => ['template' => 'after.html.twig']]);
+    $field = TextLikeField::create('title', ['before' => '<span>€</span>', 'after' => ['template' => 'after.html.twig'], 'outside' => ['template' => 'outside.html.twig', 'parameters' => ['size' => 'sm']]]);
 
     self::assertSame(['html' => '<span>€</span>', 'template' => null, 'component' => null, 'parameters' => []], $field->getOption('before'));
     self::assertSame(['html' => null, 'template' => 'after.html.twig', 'component' => null, 'parameters' => []], $field->getOption('after'));
+    self::assertSame(['html' => null, 'template' => 'outside.html.twig', 'component' => null, 'parameters' => ['size' => 'sm']], $field->getOption('outside'));
+    self::assertSame($field->getOption('outside'), $field->getPresentation()['outside'], 'In the presentation of the field.');
   }
 
   public function testAnUnknownSlotKeyIsRejected(): void
@@ -227,6 +229,7 @@ final class FieldTest extends TestCase
     self::assertSame('textLikeField', $presentation['field_class']);
     self::assertSame('external', $presentation['label_position']);
     self::assertNull($presentation['before']);
+    self::assertNull($presentation['outside']);
   }
 
   public function testTheBoxesOfTheSlotsHaveNoBackgroundByDefault(): void

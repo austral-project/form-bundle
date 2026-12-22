@@ -103,14 +103,16 @@ final class ThemeTest extends TestCase
     $mapper = new FormMapper('form_austral')->add(TextField::create('title', [
       'before' => '<strong class="slot-html">Before</strong>',
       'after' => ['template' => 'slot.html.twig', 'parameters' => ['text' => 'After']],
+      'outside' => '<small class="slot-outside">Outside</small>',
     ]));
 
     $xpath = $this->render($this->form($mapper, null));
 
     self::assertSame('Before', $xpath->evaluate('string(//strong[@class="slot-html"])'), 'The HTML before the field.');
     self::assertSame('After', $xpath->evaluate('string(//em[@class="slot-template"])'), 'The template after the field.');
-    $order = $xpath->query('//strong[@class="slot-html"] | //input[@name="form_austral[title]"] | //em[@class="slot-template"]');
-    self::assertSame(['strong', 'input', 'em'], array_map(static fn (\DOMNode $node): string => $node->nodeName, iterator_to_array($order)), 'Before, the field, after.');
+    $order = $xpath->query('//strong[@class="slot-html"] | //input[@name="form_austral[title]"] | //em[@class="slot-template"] | //small[@class="slot-outside"]');
+    self::assertSame(['strong', 'input', 'em', 'small'], array_map(static fn (\DOMNode $node): string => $node->nodeName, iterator_to_array($order)), 'Before, the field, after, outside.');
+    self::assertSame(1, $xpath->query('//div[contains(concat(" ", @class, " "), " austral-slot--outside ")]/small[@class="slot-outside"]')->length, 'In its box of slot, in the row.');
   }
 
   public function testModal(): void

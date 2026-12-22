@@ -98,6 +98,8 @@ abstract class Field
       'label_position' => 'external',
       'before' => null,
       'after' => null,
+      // Slot under the box of the field, in its row (after its helper and its errors)
+      'outside' => null,
       // Box of the slot before / after the value with a background
       'before_background' => false,
       'after_background' => false,
@@ -126,6 +128,7 @@ abstract class Field
       ->setAllowedTypes('label_position', 'string')
       ->setAllowedTypes('before', ['null', 'string', 'array'])
       ->setAllowedTypes('after', ['null', 'string', 'array'])
+      ->setAllowedTypes('outside', ['null', 'string', 'array'])
       ->setAllowedTypes('before_background', 'bool')
       ->setAllowedTypes('after_background', 'bool')
       ->setAllowedTypes('template', ['null', 'string'])
@@ -136,10 +139,11 @@ abstract class Field
 
     $resolver->setNormalizer('before', fn ($options, mixed $value): ?array => $this->normalizeSlot($value));
     $resolver->setNormalizer('after', fn ($options, mixed $value): ?array => $this->normalizeSlot($value));
+    $resolver->setNormalizer('outside', fn ($options, mixed $value): ?array => $this->normalizeSlot($value));
   }
 
   /**
-   * A slot (before / after the widget) is null or ['html' => ?string, 'template' => ?string, 'component' => ?string, 'parameters' => array].
+   * A slot (before / after the widget, outside: under its box) is null or ['html' => ?string, 'template' => ?string, 'component' => ?string, 'parameters' => array].
    *
    * @param string|array<string, mixed>|null $value
    *
@@ -597,6 +601,7 @@ abstract class Field
       'label_position' => $this->options['label_position'],
       'before' => $this->options['before'],
       'after' => $this->options['after'],
+      'outside' => $this->options['outside'],
       'before_background' => $this->options['before_background'],
       'after_background' => $this->options['after_background'],
       'template' => $this->options['template'],
