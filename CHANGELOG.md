@@ -40,13 +40,15 @@ correspondence between the 3.x API and the 4.0 API.
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
 - `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
 - Recaptcha: the action of the token is checked (reCAPTCHA v3).
-- Minimal theme `@AustralForm/form/austral_layout.html.twig`.
+- Minimal theme `@AustralForm/form/austral-layout.html.twig`.
 - Options `size`, `theme`, `color`, `align`, `full` and `hide_label` of the button of a `Layout\Modal` (`button` option), those of `Austral:Button` of design-bundle, `null` (the default of the button) by default; `size` and `align` limited to the values of the button.
 - Unit, integration and rendering tests, `ContainerTest`.
 - `WysiwygField` option `wysiwyg_options.variables`: the variables the editor of design-bundle inserts as `%key%` (button "Insert a variable"): a list of `['key' => ..., 'label' => ..., 'group' => ...]` (key: letters, digits, `.`, `_`, `-`; label: the key by default; group: none by default), `false` for no variables, or `null` (default) to accept the variables given by the bundles. `acceptsVariables()` and `setVariables()` let a listener of `austral.form.field.build` give its variables to the fields that accept them (website-bundle: its configuration variables). Only the keys, labels and groups are written in `data-wysiwyg-options`, never a value; no list, `false` or an empty list: no `variables` key, no button.
 
 ### Changed
 
+- **BREAKING** The minimal theme is `@AustralForm/form/austral-layout.html.twig` (kebab-case, as the form theme of design-bundle), without alias: `@AustralForm/form/austral_layout.html.twig` no longer exists
+- Structure recommended by Symfony: `config/`, `templates/` and `translations/` at the root of the package (`AustralFormBundle::getPath()`); the Twig namespace `@AustralForm` does not change
 - The default picto of the button of a `Layout\Modal` is `austral-picto/edit` (it was `austral-picto-edit`, a name of the 3.x pictos).
 - **BREAKING** Every PHP file is in strict mode (`declare(strict_types=1)`): a scalar of the wrong type given to a method of the bundle (an `int` for a `string`, a numeric string for an `int`…) throws a `TypeError` instead of being converted
 - `Group`: one style, `STYLE_CARD` (`card-content`), instead of `STYLE_BOOLEAN` and `STYLE_WHITE`.

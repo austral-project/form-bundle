@@ -39,7 +39,7 @@ The bundle has no configuration. To render the forms with the minimal theme:
 ```yaml
 # config/packages/twig.yaml
 twig:
-    form_themes: ['@AustralForm/form/austral_layout.html.twig']
+    form_themes: ['@AustralForm/form/austral-layout.html.twig']
 ```
 
 ## Usage

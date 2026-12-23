@@ -319,6 +319,31 @@ design-bundle). The theme reads the view contract (see the README) instead of th
 | `formMapper.subFormMapperByKey(…)` | the entries of the collection render their own `austral_layout` |
 | block prefix: name of the mapper | `austral_form` |
 
+The minimal theme of the first 4.0 commits is renamed in kebab-case, as the form theme of design-bundle, without
+alias:
+
+| Before | 4.0 |
+|--------|-----|
+| `@AustralForm/form/austral_layout.html.twig` | `@AustralForm/form/austral-layout.html.twig` |
+
+```bash
+grep -rlF '@AustralForm/form/austral_layout.html.twig' config/ templates/ src/ \
+  | xargs sed -i 's#@AustralForm/form/austral_layout\.html\.twig#@AustralForm/form/austral-layout.html.twig#g'
+```
+
+A project that overrides it in `templates/bundles/AustralFormBundle/` renames its file:
+
+```bash
+cd templates/bundles/AustralFormBundle
+git mv form/austral_layout.html.twig form/austral-layout.html.twig
+```
+
+### Structure of the bundle
+
+The resources follow the structure recommended by Symfony, at the root of the package: `config/`, `templates/` and
+`translations/` instead of `src/Resources/config`, `src/Resources/views` and `src/Resources/translations`. The Twig
+namespace `@AustralForm` does not change.
+
 ### Automatic constraints and visibility
 
 - A string column without length no longer gets a `Length` constraint (it threw).

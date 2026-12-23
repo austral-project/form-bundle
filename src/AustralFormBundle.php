@@ -18,8 +18,19 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
 /**
  * Austral Form Bundle.
  *
+ * Its resources follow the structure recommended by Symfony, at the root of the package: config/, templates/ and
+ * translations/.
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 class AustralFormBundle extends Bundle
 {
+  /**
+   * {@inheritDoc}
+   */
+  public function getPath(): string
+  {
+    // Modern structure: config/, templates/ and translations/ are at the root of the bundle
+    return \dirname(__DIR__);
+  }
 }

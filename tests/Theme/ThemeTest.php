@@ -193,12 +193,12 @@ final class ThemeTest extends TestCase
     $bridge = \dirname((string) new \ReflectionClass(AppVariable::class)->getFileName());
     $twig = new Environment(new FilesystemLoader([
       $bridge.'/Resources/views/Form',
-      __DIR__.'/../../src/Resources/views/form',
+      __DIR__.'/../../templates/form',
       __DIR__.'/../Fixtures/templates',
     ]), ['strict_variables' => true]);
     $twig->addExtension(new FormExtension());
     $twig->addExtension(new TranslationExtension());
-    $engine = new TwigRendererEngine(['austral_layout.html.twig'], $twig);
+    $engine = new TwigRendererEngine(['austral-layout.html.twig'], $twig);
     $twig->addRuntimeLoader(new FactoryRuntimeLoader([FormRenderer::class => static fn (): FormRenderer => new FormRenderer($engine)]));
 
     $html = $twig->createTemplate('{{ form(form) }}')->render(['form' => $form->createView()]);
