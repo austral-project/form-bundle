@@ -26,6 +26,8 @@ use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraint;
+use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -113,10 +115,10 @@ final class AustralFormType extends AbstractType
       {
         throw new \LogicException(\sprintf('The field "%s" (%s) has no Symfony form type.', $field->getName(), $field::class));
       }
-      // Same class kept by addConstraint(): building the form again adds nothing.
+      // Same class kept: building the form again adds nothing.
       foreach ($this->constraintGuesser->guessFieldConstraints($options['data_class'], $field) as $constraint)
       {
-        $field->addConstraint($constraint);
+        $this->addGuessedConstraint($field, $constraint);
       }
       // A listener can configure the field (upload parameters...) before the field computes its own constraints.
       $this->dispatcher?->dispatch(new FieldBuildEvent($mapper, $field, $builder), FormEvents::FIELD_BUILD);
@@ -167,6 +169,33 @@ final class AustralFormType extends AbstractType
     {
       $view->vars['austral_entry'] = ($options['entry_vars'])($data);
     }
+  }
+
+  /**
+   * Adds a deduced constraint: a constraint of the same class given by the developer is kept instead. A Length without
+   * "max" says nothing about the maximum: the deduced Length(max) is added next to it.
+   *
+   * @param Field      $field
+   * @param Constraint $constraint
+   *
+   * @return void
+   */
+  private function addGuessedConstraint(Field $field, Constraint $constraint): void
+  {
+    if (!$constraint instanceof Length || null === $constraint->max || !$field->hasConstraint($constraint::class))
+    {
+      $field->addConstraint($constraint);
+
+      return;
+    }
+    foreach ($field->getConstraints() as $fieldConstraint)
+    {
+      if ($fieldConstraint instanceof Length && null !== $fieldConstraint->max)
+      {
+        return;
+      }
+    }
+    $field->setConstraints([...$field->getConstraints(), $constraint]);
   }
 
   /**

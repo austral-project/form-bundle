@@ -175,8 +175,7 @@ data of the parent form (the object, then the submitted array), and `select_opti
 browser when the field `from` changes. The URL returns `[{"value": "…", "label": "…"}]`.
 
 ```php
-Field\SelectField::create('city', [
-  'choices' => ['All' => 'all'],
+Field\SelectField::create('city', ['All' => 'all'], [
   'dynamic_choices' => fn (mixed $data): array => $this->cities($data instanceof Address ? $data->getCountry() : ($data['country'] ?? null)),
   'select_options' => ['source' => ['url' => '/cities?country={value}', 'from' => 'country']],
 ]);
@@ -249,7 +248,11 @@ With `auto_constraints` (default), a field receives constraints deduced from the
 class (`DoctrineConstraintGuesser`): `NotNull` for a required field or a column that is not nullable, `Length`
 for a string column, `Type` / `DateTime` and `UniqueEntity` for a text field. Some fields add their own, computed
 after the `field.build` event: `File` and `Image` for `UploadField`, `Regex` for `PasswordField` and `PhoneField`, `Range` for a `NumberField` with `min` / `max`. A `NotNull`
-constraint makes the field required.
+constraint makes the field required. A `Length` given without `max` keeps the maximum length of the column.
+
+The messages are translated in the domain `validators` (en, fr); an application overrides them in its own
+`translations/validators.*.yaml`. A `PasswordField` whose name is not `plainPassword` needs its own keys:
+`errors.<name>.regex` and `field.error.<name>.repeat`.
 
 ### Collections
 

@@ -4,3 +4,42 @@ errors:
     number:                                     The phone number has digits, spaces and the signs + ( ) . / - only.
     full:                                       The international phone number is not valid.
     country:                                    The country of the phone number is not valid.
+  not_null:                                     This value is required.
+  required:                                     This value is required.
+  length:
+    max:                                        "This text is too long: {{ limit }} character at most.|This text is too long: {{ limit }} characters at most."
+  type:
+    string:                                     This value must be a text.
+    integer:                                    This value must be a whole number.
+    float:                                      This value must be a number.
+    datetime:                                   This date or time is not valid.
+  captcha:                                      "The anti-robot check failed: {{ reason }}."
+  plainPassword:
+    regex:                                      The password must be at least 8 characters long, contain 1 uppercase, 1 lowercase and 1 number.
+
+form:
+  errors:
+    unique:                                     This value is already used.
+
+file:
+  error:
+    maxSize:                                    "The file is too large ({{ size }} {{ suffix }}). Allowed maximum size is {{ limit }} {{ suffix }}."
+    mimeTypes:                                  The format of this file is not accepted.
+
+field:
+  error:
+    plainPassword:
+      repeat:                                   The two passwords are not identical.
+
+# {{ reason }} of errors.captcha: codes of Google and of RecaptchaValidator.
+recaptcha:
+  error:
+    missing-input-secret:                       the site is not configured correctly, please tell its administrator
+    invalid-input-secret:                       the site is not configured correctly, please tell its administrator
+    missing-input-response:                     no answer received, please try again
+    invalid-input-response:                     the answer is not valid, please try again
+    bad-request:                                the request is not valid, please try again
+    timeout-or-duplicate:                       the time is over, please try again
+    unavailable:                                the service does not answer, please try again in a few moments
+    action-mismatch:                            the answer is not valid, please try again
+    bot-detected:                               your message looks like the one of a robot, please try again

@@ -4,3 +4,42 @@ errors:
     number:                                     Le numéro de téléphone ne contient que des chiffres, des espaces et les signes + ( ) . / -.
     full:                                       Le numéro de téléphone international n'est pas valide.
     country:                                    Le pays du numéro de téléphone n'est pas valide.
+  not_null:                                     Cette valeur est obligatoire.
+  required:                                     Cette valeur est obligatoire.
+  length:
+    max:                                        "Ce texte est trop long : {{ limit }} caractère au maximum.|Ce texte est trop long : {{ limit }} caractères au maximum."
+  type:
+    string:                                     Cette valeur doit être un texte.
+    integer:                                    Cette valeur doit être un nombre entier.
+    float:                                      Cette valeur doit être un nombre.
+    datetime:                                   Cette date ou cette heure n'est pas valide.
+  captcha:                                      "La vérification anti-robot a échoué : {{ reason }}."
+  plainPassword:
+    regex:                                      Le mot de passe doit comporter au moins 8 caractères, contenir 1 majuscule, 1 minuscule et 1 chiffre.
+
+form:
+  errors:
+    unique:                                     Cette valeur est déjà utilisée.
+
+file:
+  error:
+    maxSize:                                    "Le fichier est trop lourd ({{ size }} {{ suffix }}). Le poids maximal accepté est de {{ limit }} {{ suffix }}."
+    mimeTypes:                                  Le format de ce fichier n'est pas accepté.
+
+field:
+  error:
+    plainPassword:
+      repeat:                                   Les deux mots de passe ne sont pas identiques.
+
+# {{ reason }} de errors.captcha : codes de Google et de RecaptchaValidator.
+recaptcha:
+  error:
+    missing-input-secret:                       le site est mal configuré, merci de prévenir son administrateur
+    invalid-input-secret:                       le site est mal configuré, merci de prévenir son administrateur
+    missing-input-response:                     aucune réponse reçue, merci de réessayer
+    invalid-input-response:                     réponse non valide, merci de réessayer
+    bad-request:                                demande non valide, merci de réessayer
+    timeout-or-duplicate:                       le délai est dépassé, merci de réessayer
+    unavailable:                                le service ne répond pas, merci de réessayer dans quelques instants
+    action-mismatch:                            réponse non valide, merci de réessayer
+    bot-detected:                               votre envoi ressemble à celui d'un robot, merci de réessayer

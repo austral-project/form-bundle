@@ -16,11 +16,14 @@ namespace Austral\FormBundle\Tests\Field;
 use Austral\FormBundle\Field\CollectionEmbedField;
 use Austral\FormBundle\Form\Type\AustralFormType;
 use Austral\FormBundle\Mapper\FormMapper;
+use Austral\FormBundle\Tests\Fixtures\BlocksLikeField;
 use Austral\FormBundle\Tests\Fixtures\GalleryItem;
+use Austral\FormBundle\Tests\Fixtures\OwnCreateCollectionField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\OptionsResolver\Exception\UndefinedOptionsException;
+use Symfony\Component\Validator\Constraints\Count;
 
 final class CollectionEmbedFieldTest extends TestCase
 {
@@ -162,5 +165,36 @@ final class CollectionEmbedFieldTest extends TestCase
     $field = new class('contentBlocks') extends CollectionEmbedField {};
 
     self::assertSame(CollectionType::class, $field->getSymfonyType());
+  }
+
+  /**
+   * A field that extends this one without create(): its own class, with its options and its constraints.
+   *
+   * @return void
+   */
+  public function testCreateGivesTheClassItIsCalledOn(): void
+  {
+    $field = BlocksLikeField::create('blocks', ['area' => 'footer', 'label' => 'Label']);
+
+    self::assertInstanceOf(BlocksLikeField::class, $field);
+    self::assertSame('blocks', $field->getName());
+    self::assertSame('footer', $field->getOption('area'));
+    self::assertSame('Label', $field->getLabel());
+    self::assertInstanceOf(Count::class, $field->getAutoConstraints()[0] ?? null);
+    self::assertSame(CollectionEmbedField::class, CollectionEmbedField::create('blocks')::class);
+  }
+
+  /**
+   * A field that declares create(): self stays valid: the return type of the parent is self, not static.
+   *
+   * @return void
+   */
+  public function testAChildCanDeclareItsOwnCreate(): void
+  {
+    $field = OwnCreateCollectionField::create('blocks', ['label' => 'Label']);
+
+    self::assertInstanceOf(OwnCreateCollectionField::class, $field);
+    self::assertSame('Label', $field->getLabel());
+    self::assertTrue($field->isRequired());
   }
 }

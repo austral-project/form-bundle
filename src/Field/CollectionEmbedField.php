@@ -34,6 +34,8 @@ use Symfony\Component\PropertyAccess\PropertyAccess;
  * Not final: other bundles build their collections on it (ContentBlockField of content-block-bundle).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
+ *
+ * @phpstan-consistent-constructor
  */
 class CollectionEmbedField extends Field
 {
@@ -51,11 +53,11 @@ class CollectionEmbedField extends Field
    * @param string               $name
    * @param array<string, mixed> $options
    *
-   * @return self
+   * @return static
    */
   public static function create(string $name, array $options = []): self
   {
-    return new self($name, $options);
+    return new static($name, $options);
   }
 
   /**

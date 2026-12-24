@@ -21,6 +21,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
  * Not final: other bundles build their own text fields on it (PathField of seo-bundle).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
+ *
+ * @phpstan-consistent-constructor
  */
 class TextField extends Field
 {
@@ -33,10 +35,10 @@ class TextField extends Field
    * @param string               $name
    * @param array<string, mixed> $options
    *
-   * @return self
+   * @return static
    */
   public static function create(string $name, array $options = []): self
   {
-    return new self($name, $options);
+    return new static($name, $options);
   }
 }

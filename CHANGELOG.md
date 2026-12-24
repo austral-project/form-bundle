@@ -12,6 +12,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
+- Messages of the automatic constraints in French and in English (domain `validators`): required value, length, type, unique value, file, password (`plainPassword`), captcha and reasons of reCAPTCHA. The keys (`errors.not_null`...) were displayed as they are.
 - `FormMapper::addDevFieldset()` and `FormMapper::DEV_FIELDSET` (`devConfig`): adds the fieldset of development (label `fieldset.dev.config`, position master, collapsed), or returns it unchanged when it exists. It is always the first root node of `getNodes()` and of `form.vars.austral_layout`, whatever its order and the moment it is added (by a listener after the other fieldsets too), the other nodes keeping their order; a fieldset added with `addFieldset('devConfig', …)` is the same fieldset. form-bundle knows no role: the caller sets its visibility (`->setVisible($isRoot)`).
 - Field option `outside`: a slot (HTML, template or Twig component, as `before` / `after`) under the box of the field, in its row (`form.vars.austral.outside`; the minimal theme renders it at the end of the row, after the errors).
 - `WysiwygField`: option `wysiwyg_options.linkSelector` (`false` by default), the button "Internal link" of the editor of design-bundle, which asks the component that offers the links to choose (the selector of the internal links of content-block-bundle) for a link inserted in the text; left out of `data-wysiwyg-options` when `false`.
@@ -73,6 +74,8 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Fixed
 
+- `TextField::create()` and `CollectionEmbedField::create()` create the class they are called on: a field that extends them without its own `create()` was a plain `TextField` or `CollectionEmbedField`, without its options nor its constraints.
+- A `Length` constraint without `max` keeps the maximum length of the column: the deduced constraint was dropped, a text too long passed the validation.
 - The entries of a `CollectionEmbedField` were translated in the domain `form` whatever the domain of their form: a `FormMapper` without `setTranslationDomain()` now takes the domain of its parent form (`translation_domain` option null), a form of its own keeping `FormMapper::DEFAULT_TRANSLATION_DOMAIN` (`form`); `FormMapper::hasTranslationDomain()`
 - `SelectField`: the key `enabled` of `select_options` (whether Choices.js is used, attribute `data-select`) is no longer given to Choices.js with its options.
 - `FormMapper::getFieldset()` always returned `null`.

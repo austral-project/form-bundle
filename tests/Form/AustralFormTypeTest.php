@@ -28,6 +28,7 @@ use Austral\FormBundle\Tests\Fixtures\TextLikeField;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
@@ -234,6 +235,57 @@ final class AustralFormTypeTest extends TestCase
     self::assertCount(1, $constraints);
     self::assertInstanceOf(Length::class, $constraints[0]);
     self::assertSame(50, $constraints[0]->max);
+  }
+
+  /**
+   * A Length without max says nothing about the maximum: the limit of the column stays, the constraint of the
+   * developer is not changed, and building the form again adds nothing.
+   *
+   * @return void
+   */
+  public function testTheLimitOfTheColumnIsKeptNextToALengthWithoutMax(): void
+  {
+    $minimum = new Length(min: 3, minMessage: 'min');
+    $mapper = new FormMapper('form_austral', Article::class)->add(TextLikeField::create('title', ['constraints' => [$minimum]]));
+    $guesser = $this->guesser(field: [new Length(max: 5, maxMessage: 'max')]);
+
+    foreach (['first build', 'second build'] as $build)
+    {
+      $form = $this->create($mapper, new Article(), [], $guesser);
+      $constraints = $form->get('title')->getConfig()->getOption('constraints');
+      self::assertSame([Length::class, Length::class], self::classes($constraints), $build);
+      self::assertSame($minimum, $constraints[0], $build);
+      self::assertSame([3, null], [$minimum->min, $minimum->max], $build);
+      self::assertSame([null, 5], [$constraints[1]->min, $constraints[1]->max], $build);
+
+      $form->submit(['title' => 'too long']);
+      self::assertSame(['max'], $this->messages($form->get('title')), $build);
+    }
+
+    $form = $this->create($mapper, new Article(), [], $guesser);
+    $form->submit(['title' => 'ab']);
+    self::assertSame(['min'], $this->messages($form->get('title')));
+
+    $form = $this->create($mapper, new Article(), [], $guesser);
+    $form->submit(['title' => 'good']);
+    self::assertTrue($form->isValid());
+  }
+
+  /**
+   * The max of the developer wins over the one of the column, wherever it is among its constraints.
+   *
+   * @return void
+   */
+  public function testTheMaxOfTheDeveloperWins(): void
+  {
+    foreach ([[new Length(min: 3, max: 50)], [new Length(min: 3), new Length(max: 50)]] as $constraints)
+    {
+      $mapper = new FormMapper('form_austral', Article::class)->add(TextLikeField::create('title', ['constraints' => $constraints]));
+      $guesser = $this->guesser(field: [new Length(max: 5)]);
+
+      $this->create($mapper, null, [], $guesser);
+      self::assertSame($constraints, $this->create($mapper, null, [], $guesser)->get('title')->getConfig()->getOption('constraints'));
+    }
   }
 
   public function testBuildingTheFormTwiceAddsNothing(): void
@@ -469,6 +521,25 @@ final class AustralFormTypeTest extends TestCase
         return $this->class;
       }
     };
+  }
+
+  /**
+   * The messages of the errors of a field.
+   *
+   * @param FormInterface<mixed> $form
+   *
+   * @return list<string>
+   */
+  private function messages(FormInterface $form): array
+  {
+    $messages = [];
+    foreach ($form->getErrors() as $error)
+    {
+      self::assertInstanceOf(FormError::class, $error);
+      $messages[] = $error->getMessage();
+    }
+
+    return $messages;
   }
 
   /**
