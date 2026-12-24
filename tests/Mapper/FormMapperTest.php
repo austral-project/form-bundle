@@ -211,4 +211,47 @@ final class FormMapperTest extends TestCase
 
     self::assertSame([$seo, $content, $modal, $dev], $mapper->getNodes());
   }
+
+  public function testAddDevFieldsetAddsACollapsedFieldset(): void
+  {
+    $mapper = new FormMapper();
+    $dev = $mapper->addDevFieldset();
+
+    self::assertSame(FormMapper::DEV_FIELDSET, $dev->getName());
+    self::assertSame('fieldset.dev.config', $dev->getLabel());
+    self::assertSame(Fieldset::POSITION_MASTER, $dev->getPosition());
+    self::assertTrue($dev->isCollapse());
+    self::assertSame($dev, $mapper->getFieldset(FormMapper::DEV_FIELDSET));
+  }
+
+  public function testAddDevFieldsetReturnsTheExistingFieldset(): void
+  {
+    $mapper = new FormMapper();
+    $dev = $mapper->addDevFieldset()->setCollapse(false);
+
+    self::assertSame($dev, $mapper->addDevFieldset());
+    self::assertFalse($dev->isCollapse(), 'The existing fieldset is returned unchanged.');
+    self::assertCount(1, $mapper->getNodes());
+  }
+
+  public function testDevFieldsetIsAlwaysFirst(): void
+  {
+    $mapper = new FormMapper();
+    $content = $mapper->addFieldset('content');
+    $seo = $mapper->addFieldset('seo')->setOrder(-1);
+    $modal = $mapper->addModal('editor');
+    $dev = $mapper->addDevFieldset()->setOrder(1000);
+
+    self::assertSame([$dev, $seo, $content, $modal], $mapper->getNodes(), 'Added last with a high order, the dev fieldset is still first; the others keep their order.');
+  }
+
+  public function testDevFieldsetAddedByNameIsAlsoFirst(): void
+  {
+    $mapper = new FormMapper();
+    $content = $mapper->addFieldset('content');
+    $dev = $mapper->addFieldset(FormMapper::DEV_FIELDSET, 'fieldset.dev.config');
+
+    self::assertSame($dev, $mapper->addDevFieldset());
+    self::assertSame([$dev, $content], $mapper->getNodes());
+  }
 }

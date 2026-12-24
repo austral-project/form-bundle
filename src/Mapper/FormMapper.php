@@ -39,6 +39,11 @@ final class FormMapper
   public const string DEFAULT_FIELDSET = 'default';
 
   /**
+   * Fieldset of development (addDevFieldset()), always rendered first among the root nodes.
+   */
+  public const string DEV_FIELDSET = 'devConfig';
+
+  /**
    * Translation domain of a form whose mapper has none and which is not inside another form.
    */
   public const string DEFAULT_TRANSLATION_DOMAIN = 'form';
@@ -313,6 +318,26 @@ final class FormMapper
   }
 
   /**
+   * addDevFieldset
+   *
+   * Adds the fieldset of development at the root (name DEV_FIELDSET, label "fieldset.dev.config", position master,
+   * collapsed), or returns it unchanged when it exists. It is always rendered first, whatever the moment it is added
+   * (getNodes()). Its visibility is left to the caller (form-bundle knows no role), e.g. ->setVisible($isRoot).
+   *
+   * @return Fieldset
+   */
+  public function addDevFieldset(): Fieldset
+  {
+    $fieldset = $this->getFieldset(self::DEV_FIELDSET);
+    if ($fieldset instanceof Fieldset)
+    {
+      return $fieldset;
+    }
+
+    return $this->addFieldset(self::DEV_FIELDSET, 'fieldset.dev.config')->setCollapse(true);
+  }
+
+  /**
    * Adds a field to the default fieldset (position bottom, without title).
    *
    * @param Field|null $field
@@ -434,18 +459,20 @@ final class FormMapper
   }
 
   /**
-   * Root nodes in display order: same rule as the children of a node (explicit order, otherwise insertion order).
+   * Root nodes in display order: same rule as the children of a node (explicit order, otherwise insertion order), the
+   * fieldset of development (DEV_FIELDSET) first, whatever its order and the moment it was added.
    *
    * @return list<LayoutNode>
    */
   public function getNodes(): array
   {
+    $dev = $this->getFieldset(self::DEV_FIELDSET);
     $nodes = [];
     foreach (array_values($this->nodes) as $index => $node)
     {
       $nodes[] = [$node, $node->getOrder() ?? $index, $index];
     }
-    usort($nodes, static fn (array $a, array $b): int => [$a[1], $a[2]] <=> [$b[1], $b[2]]);
+    usort($nodes, static fn (array $a, array $b): int => [$a[0] !== $dev, $a[1], $a[2]] <=> [$b[0] !== $dev, $b[1], $b[2]]);
 
     return array_map(static fn (array $node): LayoutNode => $node[0], $nodes);
   }

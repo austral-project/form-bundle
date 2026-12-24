@@ -383,6 +383,18 @@ final class AustralFormTypeTest extends TestCase
     self::assertTrue(new FormMapper('form_austral')->isDefaultFieldsetWrapped(), 'Wrapped by default.');
   }
 
+  public function testLayoutRendersTheDevFieldsetFirst(): void
+  {
+    $mapper = new FormMapper('form_austral')->add(TextLikeField::create('title'));
+    $mapper->addFieldset('content')->add(TextLikeField::create('body'));
+    $mapper->addDevFieldset()->add(TextLikeField::create('keyname'));
+
+    $layout = $this->create($mapper)->createView()->vars['austral_layout'];
+
+    self::assertSame(['form_austral-fieldset-devconfig', 'form_austral-fieldset-default', 'form_austral-fieldset-content'], array_column($layout, 'id'), 'Added last (as by a listener), the dev fieldset is rendered first; the others keep their order.');
+    self::assertTrue($layout[0]['collapse']);
+  }
+
   public function testLayoutIdsFollowTheNameOfTheForm(): void
   {
     $mapper = new FormMapper('form_austral')->add(TextLikeField::create('title'));

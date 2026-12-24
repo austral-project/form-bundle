@@ -72,6 +72,16 @@ $mapper = $mapperFactory->create('form_austral', Page::class, $page, function (F
 `$mapperFactory` is the service `austral.form.mapper_factory`. A `FormMapper` is not a service: create one per
 form. Fields added to the mapper itself go to a default fieldset at the bottom, without label.
 
+`addDevFieldset()` adds the fieldset of development (`FormMapper::DEV_FIELDSET`, label `fieldset.dev.config`,
+collapsed), or returns it when it exists. It is always rendered first, even when it is added after the other fieldsets
+(by a listener). form-bundle knows no role: give its visibility yourself.
+
+```php
+$mapper->addDevFieldset()
+    ->setVisible($security->isGranted('ROLE_ROOT'))
+    ->add(Field\TextField::create('keyname'));
+```
+
 The `<form>` itself: `setAttr()` gives its attributes (they replace the `attr` given to the form type, `false` removes
 one), `setHtml5Validate(true)` removes its `novalidate`. The theme of design-bundle sends a form with its ReloadTrigger
 module (`data-reload-trigger`) by default:
