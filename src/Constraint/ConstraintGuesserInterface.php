@@ -20,7 +20,7 @@ use Symfony\Component\Validator\Constraint;
 /**
  * Austral Constraint Guesser.
  *
- * Constraints added automatically to the fields of an AustralFormType (option "auto_constraints" of a field).
+ * Constraints and options added automatically to the fields of an AustralFormType (option "auto_constraints" of a field).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
@@ -35,6 +35,18 @@ interface ConstraintGuesserInterface
    * @return list<Constraint>
    */
   public function guessFieldConstraints(?string $dataClass, Field $field): array;
+
+  /**
+   * guessFieldOptions
+   * Options of the Symfony form type of one field, so that an empty value never breaks the object. Called when the
+   * constraints of the field are final; the options given by the project win.
+   *
+   * @param class-string|null $dataClass
+   * @param Field             $field
+   *
+   * @return array<string, mixed>
+   */
+  public function guessFieldOptions(?string $dataClass, Field $field): array;
 
   /**
    * Constraints of the form itself (UniqueEntity for example), added to the "constraints" option of the root form.

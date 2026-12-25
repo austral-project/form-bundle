@@ -129,7 +129,7 @@ final class AustralFormType extends AbstractType
           $field->addConstraint($constraint);
         }
       }
-      $field->addToForm($builder, $field->getSymfonyOptions() + ['austral' => $field->getPresentation()]);
+      $field->addToForm($builder, $field->getSymfonyOptions() + $this->constraintGuesser->guessFieldOptions($options['data_class'], $field) + ['austral' => $field->getPresentation()]);
     }
   }
 

@@ -516,6 +516,11 @@ final class AustralFormTypeTest extends TestCase
         return $this->field;
       }
 
+      public function guessFieldOptions(?string $dataClass, Field $field): array
+      {
+        return [];
+      }
+
       public function guessClassConstraints(?string $dataClass, FormMapper $mapper): array
       {
         return $this->class;

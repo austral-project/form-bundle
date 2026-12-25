@@ -302,6 +302,18 @@ abstract class Field
   }
 
   /**
+   * isOptional
+   * The option "required" was given and is false (the field, or its "form_options"), unlike a field that says nothing:
+   * its column decides then.
+   *
+   * @return bool
+   */
+  public function isOptional(): bool
+  {
+    return false === ($this->options['form_options']['required'] ?? $this->rawOptions['required'] ?? null);
+  }
+
+  /**
    * @return bool
    */
   public function isVisible(): bool

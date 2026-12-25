@@ -13,14 +13,24 @@ declare(strict_types=1);
 
 namespace Austral\FormBundle\Constraint;
 
+use Austral\Contracts\Translate\TranslateMasterInterface;
 use Austral\FormBundle\Field\Field;
+use Austral\FormBundle\Form\Type\PhoneType;
 use Austral\FormBundle\Mapper\FormMapper;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
 use Doctrine\ORM\Mapping\MappingException;
 use Doctrine\Persistence\ManagerRegistry;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Form\Extension\Core\DataAccessor\PropertyPathAccessor;
+use Symfony\Component\Form\Extension\Core\Type\ColorType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\SearchType;
+use Symfony\Component\Form\Extension\Core\Type\TelType;
+use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\UrlType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Validator\Constraints\DateTime;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotNull;
@@ -48,6 +58,25 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
     'string' => 'string',
     'integer' => 'integer',
     'float' => 'numeric',
+  ];
+
+  /**
+   * Doctrine column types that can store an empty text.
+   */
+  private const array TEXT_COLUMNS = ['string', 'ascii_string', 'text'];
+
+  /**
+   * Form types whose empty value can be an empty text. Not PasswordType: an empty password never replaces the other one.
+   */
+  private const array TEXT_FORM_TYPES = [
+    TextType::class,
+    TextareaType::class,
+    ColorType::class,
+    EmailType::class,
+    SearchType::class,
+    TelType::class,
+    UrlType::class,
+    PhoneType::class,
   ];
 
   /**
@@ -86,12 +115,46 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
         }
       }
     }
-    if ($field->isRequired() || false === $mapping?->nullable)
+    if ($field->isRequired() || (false === $mapping?->nullable && !$this->isEmptyTextAllowed($field, $mapping)))
     {
       $constraints[] = new NotNull(message: 'errors.not_null');
     }
 
     return $constraints;
+  }
+
+  /**
+   * For a column that is not nullable: an optional text field gives an empty text instead of null, and the null of any
+   * other field is not written in the object (its setter can refuse it), the NotNull constraint gives the error.
+   *
+   * {@inheritdoc}
+   */
+  public function guessFieldOptions(?string $dataClass, Field $field): array
+  {
+    if (!$field->hasAutoConstraints() || $field->isDisplayOnly())
+    {
+      return [];
+    }
+    $mapping = $this->fieldMapping($dataClass, $field);
+    if (false !== $mapping?->nullable)
+    {
+      return [];
+    }
+    if ($this->isEmptyTextAllowed($field, $mapping))
+    {
+      return ['empty_data' => ''];
+    }
+    if (!$field->hasConstraint(NotNull::class))
+    {
+      return [];
+    }
+
+    return ['setter' => static function (object|array &$data, mixed $value, FormInterface $form): void {
+      if (null !== $value)
+      {
+        new PropertyPathAccessor()->setValue($data, $value, $form);
+      }
+    }];
   }
 
   /**
@@ -106,7 +169,7 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
       {
         continue;
       }
-      if (true === $this->fieldMapping($dataClass, $field)?->unique)
+      if (true === $this->fieldMapping($dataClass, $field, false)?->unique)
       {
         $constraints[] = new UniqueEntity(fields: $field->getName(), message: 'form.errors.unique');
       }
@@ -116,28 +179,58 @@ final class DoctrineConstraintGuesser implements ConstraintGuesserInterface
   }
 
   /**
-   * Doctrine mapping of the property behind the field, null when there is none.
+   * Doctrine mapping of the property behind the field, null when there is none. The property can be in the translation of
+   * the data class, whose fields are read and written through their master.
    *
    * @param class-string|null $dataClass
    * @param Field             $field
+   * @param bool              $translated false: the properties of the data class only
    *
    * @return FieldMapping|null
    *
    * @throws MappingException
    */
-  private function fieldMapping(?string $dataClass, Field $field): ?FieldMapping
+  private function fieldMapping(?string $dataClass, Field $field, bool $translated = true): ?FieldMapping
   {
     if (null === $dataClass || null === $this->registry || !$field->getOption('mapped'))
     {
       return null;
     }
     $metadata = $this->registry->getManagerForClass($dataClass)?->getClassMetadata($dataClass);
-    if (!$metadata instanceof ClassMetadata || !$metadata->hasField($field->getName()))
+    if (!$metadata instanceof ClassMetadata)
     {
       return null;
     }
+    if ($metadata->hasField($field->getName()))
+    {
+      return $metadata->getFieldMapping($field->getName());
+    }
+    if ($translated && is_a($dataClass, TranslateMasterInterface::class, true) && $metadata->hasAssociation('translates'))
+    {
+      return $this->fieldMapping($metadata->getAssociationTargetClass('translates'), $field, false);
+    }
 
-    return $metadata->getFieldMapping($field->getName());
+    return null;
+  }
+
+  /**
+   * isEmptyTextAllowed
+   * An empty value of the field can be stored as an empty text: text column, text field, explicitly optional.
+   *
+   * @param Field        $field
+   * @param FieldMapping $mapping
+   *
+   * @return bool
+   */
+  private function isEmptyTextAllowed(Field $field, FieldMapping $mapping): bool
+  {
+    $type = $field->getSymfonyType();
+    if (null === $type || !$field->isOptional() || null !== $mapping->enumType || !\in_array($mapping->type, self::TEXT_COLUMNS, true))
+    {
+      return false;
+    }
+
+    return array_any(self::TEXT_FORM_TYPES, static fn (string $textType): bool => is_a($type, $textType, true));
   }
 
   /**

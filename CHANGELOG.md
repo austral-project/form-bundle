@@ -49,6 +49,9 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Changed
 
+- **BREAKING** `ConstraintGuesserInterface::guessFieldOptions()`: the options of the Symfony form type deduced from the column; a guesser of the project implements it (`return [];` for none)
+- **BREAKING** A text field with an explicit `required: false` on a text column that is not nullable is no longer required: its empty value is stored as `''`. Without the option `required`, the column decides as before (required)
+- **BREAKING** The fields of a translated entity (`TranslateMasterInterface`) receive the constraints of the columns of its translation (`NotNull`, `Length`, `Type`): they had none
 - **BREAKING** The minimal theme is `@AustralForm/form/austral-layout.html.twig` (kebab-case, as the form theme of design-bundle), without alias: `@AustralForm/form/austral_layout.html.twig` no longer exists
 - Structure recommended by Symfony: `config/`, `templates/` and `translations/` at the root of the package (`AustralFormBundle::getPath()`); the Twig namespace `@AustralForm` does not change
 - The default picto of the button of a `Layout\Modal` is `austral-picto/edit` (it was `austral-picto-edit`, a name of the 3.x pictos).
@@ -74,6 +77,8 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Fixed
 
+- Emptying a required field (text, number, date, choice) of an entity whose setter refuses `null` (`setTitle(string $title)` of `make:entity`) gave an error 500 instead of the message `errors.not_null`: the `null` is not written in the object, the field has its error.
+- Emptying a required text of the translation of an entity gave an error 500 of the database.
 - `TextField::create()` and `CollectionEmbedField::create()` create the class they are called on: a field that extends them without its own `create()` was a plain `TextField` or `CollectionEmbedField`, without its options nor its constraints.
 - A `Length` constraint without `max` keeps the maximum length of the column: the deduced constraint was dropped, a text too long passed the validation.
 - The entries of a `CollectionEmbedField` were translated in the domain `form` whatever the domain of their form: a `FormMapper` without `setTranslationDomain()` now takes the domain of its parent form (`translation_domain` option null), a form of its own keeping `FormMapper::DEFAULT_TRANSLATION_DOMAIN` (`form`); `FormMapper::hasTranslationDomain()`

@@ -248,7 +248,18 @@ With `auto_constraints` (default), a field receives constraints deduced from the
 class (`DoctrineConstraintGuesser`): `NotNull` for a required field or a column that is not nullable, `Length`
 for a string column, `Type` / `DateTime` and `UniqueEntity` for a text field. Some fields add their own, computed
 after the `field.build` event: `File` and `Image` for `UploadField`, `Regex` for `PasswordField` and `PhoneField`, `Range` for a `NumberField` with `min` / `max`. A `NotNull`
-constraint makes the field required. A `Length` given without `max` keeps the maximum length of the column.
+constraint makes the field required. A `Length` given without `max` keeps the maximum length of the column. For the
+data class of a translated entity (austral/entity-translate-bundle), the columns of its translation are read too.
+
+What an empty value becomes, for a column that is not nullable (the setters of `make:entity` refuse `null`):
+
+| Field | Empty value |
+|---|---|
+| nothing said about `required`, or `required: true` | error `errors.not_null`, the object keeps its value |
+| text field with `required: false` (or `form_options.required: false`) on a text column | stored as `''` |
+| number, date, choice, password with `required: false` | error `errors.not_null`: there is no empty value for them |
+
+A nullable column receives `null`. The option `setter`, `form_options.empty_data` and the constraints of the project win.
 
 The messages are translated in the domain `validators` (en, fr); an application overrides them in its own
 `translations/validators.*.yaml`. A `PasswordField` whose name is not `plainPassword` needs its own keys:
