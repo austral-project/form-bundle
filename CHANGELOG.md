@@ -12,6 +12,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
+- `CodeField` (`TextareaType` with the code editor of design-bundle, `data-code-editor`): options `language` (`null` by default: no colors) and `language_field` (the name of another field of the same form, whose value is the language). The code is not trimmed, its line endings become `\n`.
 - Messages of the automatic constraints in French and in English (domain `validators`): required value, length, type, unique value, file, password (`plainPassword`), captcha and reasons of reCAPTCHA. The keys (`errors.not_null`...) were displayed as they are.
 - `FormMapper::addDevFieldset()` and `FormMapper::DEV_FIELDSET` (`devConfig`): adds the fieldset of development (label `fieldset.dev.config`, position master, collapsed), or returns it unchanged when it exists. It is always the first root node of `getNodes()` and of `form.vars.austral_layout`, whatever its order and the moment it is added (by a listener after the other fieldsets too), the other nodes keeping their order; a fieldset added with `addFieldset('devConfig', …)` is the same fieldset. form-bundle knows no role: the caller sets its visibility (`->setVisible($isRoot)`).
 - Field option `outside`: a slot (HTML, template or Twig component, as `before` / `after`) under the box of the field, in its row (`form.vars.austral.outside`; the minimal theme renders it at the end of the row, after the errors).
