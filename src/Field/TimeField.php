@@ -51,7 +51,7 @@ final class TimeField extends Field
   {
     parent::configureOptions($resolver);
     $resolver->setDefaults([
-      'picto' => 'austral-picto-clock',
+      'picto' => 'austral-picto/clock',
       'picker' => true,
     ]);
     $resolver->setAllowedTypes('picker', 'bool');

@@ -33,9 +33,9 @@ final class PresentationTypeExtensionTest extends TestCase
 
   public function testCompletedWithTheDefaults(): void
   {
-    $view = $this->factory()->createNamed('title', TextType::class, null, ['austral' => ['picto' => 'austral-picto-text']])->createView();
+    $view = $this->factory()->createNamed('title', TextType::class, null, ['austral' => ['picto' => 'austral-picto/text']])->createView();
 
-    self::assertSame(['picto' => 'austral-picto-text'] + PresentationTypeExtension::DEFAULTS, $view->vars['austral']);
+    self::assertSame(['picto' => 'austral-picto/text'] + PresentationTypeExtension::DEFAULTS, $view->vars['austral']);
     self::assertSame('external', $view->vars['austral']['label_position']);
   }
 

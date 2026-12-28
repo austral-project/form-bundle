@@ -140,11 +140,11 @@ final class AustralFormTypeTest extends TestCase
 
   public function testPresentationInTheViewOfEachField(): void
   {
-    $mapper = new FormMapper('form_austral')->add(TextLikeField::create('title', ['picto' => 'austral-picto-text', 'size' => 'col--6']));
+    $mapper = new FormMapper('form_austral')->add(TextLikeField::create('title', ['picto' => 'austral-picto/text', 'size' => 'col--6']));
 
     $austral = $this->create($mapper)->createView()['title']->vars['austral'];
 
-    self::assertSame('austral-picto-text', $austral['picto']);
+    self::assertSame('austral-picto/text', $austral['picto']);
     self::assertSame('col--6', $austral['size']);
     self::assertSame('textLikeField', $austral['field_class']);
     self::assertSame(array_keys(PresentationTypeExtension::DEFAULTS), array_keys($austral));

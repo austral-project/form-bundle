@@ -62,10 +62,10 @@ final class FieldTest extends TestCase
 
   public function testSetOptionsMergesWithTheCurrentOptions(): void
   {
-    $field = TextLikeField::create('title', ['picto' => 'austral-picto-text', 'helper' => 'first']);
+    $field = TextLikeField::create('title', ['picto' => 'austral-picto/text', 'helper' => 'first']);
     $field->setOptions(['helper' => 'second']);
 
-    self::assertSame('austral-picto-text', $field->getOption('picto'));
+    self::assertSame('austral-picto/text', $field->getOption('picto'));
     self::assertSame('second', $field->getOption('helper'));
   }
 
@@ -77,14 +77,14 @@ final class FieldTest extends TestCase
       ->setSize('col--6')
       ->setTemplate('text.html.twig')
       ->setTemplateVars(['a' => 1])
-      ->addOption('picto', 'austral-picto-edit');
+      ->addOption('picto', 'austral-picto/edit');
 
     self::assertSame('custom.label', $field->getLabel());
     self::assertTrue($field->isRequired());
     self::assertSame('col--6', $field->getSize());
     self::assertSame('text.html.twig', $field->getTemplate());
     self::assertSame(['a' => 1], $field->getTemplateVars());
-    self::assertSame('austral-picto-edit', $field->getOption('picto'));
+    self::assertSame('austral-picto/edit', $field->getOption('picto'));
   }
 
   public function testAConstraintOfTheSameClassIsKeptUnlessReplaced(): void
@@ -222,9 +222,9 @@ final class FieldTest extends TestCase
 
   public function testPresentation(): void
   {
-    $presentation = TextLikeField::create('title', ['picto' => 'austral-picto-text', 'container_class' => 'large'])->getPresentation();
+    $presentation = TextLikeField::create('title', ['picto' => 'austral-picto/text', 'container_class' => 'large'])->getPresentation();
 
-    self::assertSame('austral-picto-text', $presentation['picto']);
+    self::assertSame('austral-picto/text', $presentation['picto']);
     self::assertSame('large', $presentation['container_class']);
     self::assertSame('textLikeField', $presentation['field_class']);
     self::assertSame('external', $presentation['label_position']);

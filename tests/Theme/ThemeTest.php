@@ -52,7 +52,7 @@ final class ThemeTest extends TestCase
     $mapper = new FormMapper('form_austral', Gallery::class);
     $mapper->addFieldset('General', 'fieldsets.general')
       ->setLabelParameters(['%name%' => 'gallery'])
-      ->add(TextField::create('title', ['picto' => 'austral-picto-text', 'helper' => 'helpers.title', 'size' => 'col--6', 'class' => 'large']))
+      ->add(TextField::create('title', ['picto' => 'austral-picto/text', 'helper' => 'helpers.title', 'size' => 'col--6', 'class' => 'large']))
       ->addGroup('Dates', 'groups.dates')
         ->setDirection(Group::DIRECTION_COLUMN)
         ->add(SymfonyField::create('reference', HiddenType::class, ['mapped' => false]))
@@ -68,7 +68,7 @@ final class ThemeTest extends TestCase
     self::assertSame('fieldsets.general', $xpath->evaluate('string(legend)', $fieldset));
     self::assertSame(1, $xpath->query('.//*[contains(concat(" ", @class, " "), " col--6 ")]//input[@name="form_austral[title]"]', $fieldset)->length, 'The size on its row.');
     self::assertSame('large', $this->attribute($xpath, '//input[@name="form_austral[title]"]', 'class'));
-    self::assertSame(1, $xpath->query('//*[contains(concat(" ", @class, " "), " austral-picto-text ")]')->length);
+    self::assertSame(1, $xpath->query('//*[contains(concat(" ", @class, " "), " austral-picto/text ")]')->length);
     self::assertStringContainsString('helpers.title', $xpath->evaluate('string(//form)'));
     self::assertSame(1, $xpath->query('//*[@id="form_austral-group-dates"][contains(concat(" ", @class, " "), " group-column ")]//input[@type="hidden"][@name="form_austral[reference]"]')->length, 'In its group, in column.');
     self::assertSame('info', $this->attribute($xpath, '//*[@data-level]', 'data-level'), 'The template field and its parameters.');

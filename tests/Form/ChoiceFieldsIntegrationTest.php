@@ -122,13 +122,13 @@ final class ChoiceFieldsIntegrationTest extends TestCase
 
   public function testTagsKeepTheFieldOptions(): void
   {
-    $field = SelectField::create('tags', [], ['multiple' => true, 'select_options' => ['tag' => true], 'picto' => 'austral-picto-tag']);
+    $field = SelectField::create('tags', [], ['multiple' => true, 'select_options' => ['tag' => true], 'picto' => 'austral-picto/tag']);
 
     $form = $this->form(new Product(), $field);
     $form->submit(['tags' => ['oak']]);
 
     $view = $form->createView()['tags'];
-    self::assertSame('austral-picto-tag', $view->vars['austral']['picto']);
+    self::assertSame('austral-picto/tag', $view->vars['austral']['picto']);
     self::assertTrue($view->vars['multiple']);
     self::assertTrue($view->vars['attr']['data-select']);
   }

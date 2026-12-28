@@ -78,6 +78,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Fixed
 
+- The default pictos of `DateField` and `TimeField` are `austral-picto/calendar` and `austral-picto/clock`, the names of the pictos of the design system (were `austral-picto-calendar`, `austral-picto-clock`).
 - Emptying a required field (text, number, date, choice) of an entity whose setter refuses `null` (`setTitle(string $title)` of `make:entity`) gave an error 500 instead of the message `errors.not_null`: the `null` is not written in the object, the field has its error.
 - Emptying a required text of the translation of an entity gave an error 500 of the database.
 - `TextField::create()` and `CollectionEmbedField::create()` create the class they are called on: a field that extends them without its own `create()` was a plain `TextField` or `CollectionEmbedField`, without its options nor its constraints.

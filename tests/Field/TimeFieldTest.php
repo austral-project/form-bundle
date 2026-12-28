@@ -34,7 +34,7 @@ final class TimeFieldTest extends TestCase
     self::assertTrue($options['attr']['data-timepicker']);
     self::assertArrayNotHasKey('data-clockpicker', $options['attr']);
     self::assertSame(['language' => 'en', 'choicesEnabled' => ['hours', 'minutes'], 'visible' => false], $config);
-    self::assertSame('austral-picto-clock', $field->getPresentation()['picto']);
+    self::assertSame('austral-picto/clock', $field->getPresentation()['picto']);
   }
 
   public function testSecondsEnabled(): void

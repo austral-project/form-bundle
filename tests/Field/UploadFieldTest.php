@@ -128,14 +128,14 @@ final class UploadFieldTest extends TestCase
   {
     $field = UploadField::create('image')->setCropper([
       'wide' => ['key' => 'wide', 'name' => 'Wide', 'ratio' => '16/9'],
-      'square' => ['key' => 'square', 'name' => 'Square', 'ratio' => 1, 'picto' => 'austral-picto-square'],
+      'square' => ['key' => 'square', 'name' => 'Square', 'ratio' => 1, 'picto' => 'austral-picto/square'],
       'free' => ['key' => 'free', 'name' => 'Free', 'ratio' => null],
     ]);
     $cropper = $field->getCropper();
 
     self::assertEqualsWithDelta(16 / 9, $cropper['wide']['aspect_ratio'], 0.0001);
     self::assertSame(1.0, $cropper['square']['aspect_ratio']);
-    self::assertSame('austral-picto-square', $cropper['square']['picto']);
+    self::assertSame('austral-picto/square', $cropper['square']['picto']);
     self::assertNull($cropper['free']['aspect_ratio']);
   }
 

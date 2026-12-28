@@ -63,7 +63,7 @@ final class DateField extends Field
   {
     parent::configureOptions($resolver);
     $resolver->setDefaults([
-      'picto' => 'austral-picto-calendar',
+      'picto' => 'austral-picto/calendar',
       'date_format' => 'dd/MM/yyyy',
     ]);
     $resolver->setAllowedTypes('date_format', 'string');

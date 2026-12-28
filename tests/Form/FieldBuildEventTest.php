@@ -42,14 +42,14 @@ final class FieldBuildEventTest extends TestCase
     $dispatcher->addListener(FormEvents::FIELD_BUILD, static function (FieldBuildEvent $event): void {
       if ('title' === $event->getField()->getName())
       {
-        $event->getField()->setOptions(['picto' => 'austral-picto-text'])->addConstraint(new NotBlank());
+        $event->getField()->setOptions(['picto' => 'austral-picto/text'])->addConstraint(new NotBlank());
       }
     });
     $mapper = new FormMapper('form_austral', Gallery::class)->add(TextField::create('title', ['required' => true]));
 
     $form = $this->factory($dispatcher)->createNamed('form_austral', AustralFormType::class, new Gallery(), ['mapper' => $mapper]);
 
-    self::assertSame('austral-picto-text', $form->createView()['title']->vars['austral']['picto']);
+    self::assertSame('austral-picto/text', $form->createView()['title']->vars['austral']['picto']);
     self::assertSame([NotNull::class, NotBlank::class], array_map(static fn (object $constraint): string => $constraint::class, $form->get('title')->getConfig()->getOption('constraints')));
   }
 

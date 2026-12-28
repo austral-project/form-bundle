@@ -33,7 +33,7 @@ final class DateFieldTest extends TestCase
     self::assertFalse($options['html5']);
     self::assertTrue($options['attr']['data-datepicker']);
     self::assertSame(['language' => 'en', 'locale' => 'en-GB', 'dateLimitMin' => null, 'dateLimitMax' => null, 'visible' => false], $config);
-    self::assertSame('austral-picto-calendar', $field->getPresentation()['picto']);
+    self::assertSame('austral-picto/calendar', $field->getPresentation()['picto']);
   }
 
   public function testLocaleFollowsTheDateFormat(): void
