@@ -34,6 +34,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * component that offers the links to choose (e.g. the selector of the internal links of content-block-bundle) for a
  * link, inserted in the text.
  *
+ * "buttonLink" (false by default) adds the button "Button" to the toolbar of design-bundle, true or the URL of an
+ * inserted button (a variable: '%url%'): a link becomes a button, written <a href="..." data-button="">, drawn by the page
+ * or the email that shows the text.
+ *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
 final class WysiwygField extends Field
@@ -104,6 +108,7 @@ final class WysiwygField extends Field
         'tagStyles' => [],
         'variables' => null,
         'linkSelector' => false,
+        'buttonLink' => false,
       ])
         ->setAllowedTypes('minHeight', ['null', 'int'])
         ->setAllowedTypes('toolbar', 'array')
@@ -112,6 +117,7 @@ final class WysiwygField extends Field
         ->setAllowedTypes('icons', 'array')
         ->setAllowedTypes('tagStyles', 'array')
         ->setAllowedTypes('linkSelector', 'bool')
+        ->setAllowedTypes('buttonLink', ['bool', 'string'])
         ->setAllowedTypes('variables', ['null', 'bool', 'array'])
         ->setNormalizer('variables', static function (Options $options, mixed $variables): array|false|null {
           if (true === $variables)
@@ -193,6 +199,11 @@ final class WysiwygField extends Field
     if (!$wysiwygOptions['linkSelector'])
     {
       unset($wysiwygOptions['linkSelector']);
+    }
+    // Without URL (false or empty): no button "button" in the editor.
+    if (!$wysiwygOptions['buttonLink'])
+    {
+      unset($wysiwygOptions['buttonLink']);
     }
     $options['attr']['data-wysiwyg-options'] = json_encode($wysiwygOptions, \JSON_THROW_ON_ERROR);
 

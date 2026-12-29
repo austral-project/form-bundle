@@ -95,6 +95,16 @@ final class WysiwygFieldTest extends TestCase
     WysiwygField::create('content', ['wysiwyg_options' => ['linkSelector' => 'yes']]);
   }
 
+  public function testTheButtonLinkIsGivenOnlyWhenAsked(): void
+  {
+    $read = static fn (array $options): mixed => json_decode(WysiwygField::create('content', $options)->getSymfonyOptions()['attr']['data-wysiwyg-options'], true, 512, \JSON_THROW_ON_ERROR);
+
+    self::assertIsArray($default = $read([]));
+    self::assertArrayNotHasKey('buttonLink', $default, 'No button without the option.');
+    self::assertIsArray($asked = $read(['wysiwyg_options' => ['buttonLink' => '%url%']]));
+    self::assertSame('%url%', $asked['buttonLink']);
+  }
+
   public function testNoVariablesByDefault(): void
   {
     $field = WysiwygField::create('content');

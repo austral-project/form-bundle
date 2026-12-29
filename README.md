@@ -140,7 +140,7 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 |-------|--------------|-------|
 | `TextField` | `TextType` | |
 | `TextareaField` | `TextareaType` | height: `HEIGHT_AUTO`, `HEIGHT_MIDDLE`, `HEIGHT_BIG` |
-| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles); `linkSelector` (`false`): the button "Internal link", which asks the component that offers the links (the selector of content-block-bundle) for a link inserted in the text |
+| `WysiwygField` | `TextareaType` | `wysiwyg_options`: configuration of the editor; `variables`: variables inserted as `%key%` (`false`: none, `null`: those of the bundles); `linkSelector` (`false`): the button "Internal link", which asks the component that offers the links (the selector of content-block-bundle) for a link inserted in the text; `buttonLink` (`false`): the button "Button", which turns a link into a button (`<a data-button>`); `true`, or the URL of an inserted button (`'%url%'`) |
 | `CodeField` | `TextareaType` | code editor (colors, line numbers): `language` (`php`, `yaml`, `twig`...), `language_field`: another field of the form which has the language; the code is not trimmed, its line endings become `\n` |
 | `NumberField` | `NumberType`, `IntegerType` | option `integer`; buttons − / + (`counter`, on by default), `min`, `max`, `step` |
 | `SwitchField` | `CheckboxType` | colors; `appearance`: switch or checkbox |
