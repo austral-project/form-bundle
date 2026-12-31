@@ -322,8 +322,8 @@ Any Symfony form can be protected against the robots, without external service. 
 | `challenge` | no valid solution of the proof of work, or a solution already used | no | yes | yes, longer |
 
 `low` needs no JavaScript. `medium` and `high` need the [route](#route-of-the-challenge) and the
-[script](#script). A refused form has one error on its root, whatever the layer (`errors.antispam`, domain
-`validators`), and keeps the values typed.
+[script](#script). A refused form has one error on its root (`errors.antispam`, or `errors.antispam_rate_limit` for the layer
+`rate_limit`, domain `validators`), and keeps the values typed.
 
 ### Protect a form
 

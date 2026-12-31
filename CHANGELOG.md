@@ -12,7 +12,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
-- Antispam protection of the forms, without external service nor dependency other than Symfony components: option `antispam` of every Symfony form (root form only) and `FormMapper::setAntispam()` / `getAntispam()`; `false` by default (nothing changes), `true` (the default level), `low`, `medium`, `high`, or an array of settings with an optional key `level`. `low`: honeypot, minimum delay and rate limit by IP, without JavaScript; `medium` and `high`: a proof of work solved by the browser too. Optional checks of the content (`max_links`, `forbidden_words`, `disposable_domains`). A refused form has one error (`errors.antispam`, domain `validators`) and keeps the submitted values.
+- Antispam protection of the forms, without external service nor dependency other than Symfony components: option `antispam` of every Symfony form (root form only) and `FormMapper::setAntispam()` / `getAntispam()`; `false` by default (nothing changes), `true` (the default level), `low`, `medium`, `high`, or an array of settings with an optional key `level`. `low`: honeypot, minimum delay and rate limit by IP, without JavaScript; `medium` and `high`: a proof of work solved by the browser too. Optional checks of the content (`max_links`, `forbidden_words`, `disposable_domains`). A refused form has one error (`errors.antispam`, or `errors.antispam_rate_limit` when an IP sends too many forms, domain `validators`) and keeps the submitted values.
 - Configuration `austral_form.antispam`: default level, settings of the layers and of the levels, `secret`, `cache_pool`, `provider`, `log_level`, and `enabled` (`false`: no form is protected).
 - Route `austral_form_antispam_challenge` (`GET /_austral/form/antispam/challenge`), to import from `@AustralFormBundle/config/routes.yaml` for the levels `medium` and `high`.
 - npm package `@austral/form`, export `@austral/form/antispam`: the element `<austral-antispam>`, which solves the proof of work in a worker.
@@ -57,6 +57,7 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Changed
 
+- A field with a `NotBlank` (of the default group, without `allowNull`) is shown as required: `required` in its view, also without the option `required`. Only its view: neither its validation nor the choices of a select change (WCAG 3.3.2, RGAA 11.10)
 - **BREAKING** `ConstraintGuesserInterface::guessFieldOptions()`: the options of the Symfony form type deduced from the column; a guesser of the project implements it (`return [];` for none)
 - **BREAKING** A text field with an explicit `required: false` on a text column that is not nullable is no longer required: its empty value is stored as `''`. Without the option `required`, the column decides as before (required)
 - **BREAKING** The fields of a translated entity (`TranslateMasterInterface`) receive the constraints of the columns of its translation (`NotNull`, `Length`, `Type`): they had none

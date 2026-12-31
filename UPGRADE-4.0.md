@@ -400,7 +400,7 @@ Then remove from the project:
 - the script of Google, its keys, and its domains in the Content Security Policy;
 - the constraint `Recaptcha` and the field `_g-recaptcha-response` of the templates;
 - the translations of `errors.captcha` and `recaptcha.error.*` (domain `validators`), which no longer exist. The new
-  message is `errors.antispam`, in the same domain.
+  messages are `errors.antispam` and `errors.antispam_rate_limit` (too many submissions), in the same domain.
 
 To keep reCAPTCHA, or to use Turnstile, implement `AntispamProviderInterface` and give its service in
 `austral_form.antispam.provider`. form-bundle does not require `symfony/http-client`: require it in your project if you

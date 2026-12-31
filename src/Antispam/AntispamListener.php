@@ -40,6 +40,11 @@ final class AntispamListener implements EventSubscriberInterface
   public const string ERROR_MESSAGE = 'errors.antispam';
 
   /**
+   * Layer rate_limit: the visitor has to wait longer. The other layers are not told apart.
+   */
+  public const string RATE_LIMIT_MESSAGE = 'errors.antispam_rate_limit';
+
+  /**
    * Token submitted with the form, while it is valid.
    *
    * @var string|null
@@ -89,9 +94,11 @@ final class AntispamListener implements EventSubscriberInterface
     $this->token = null !== $this->verifier->readToken($this->getFormId($form), $this->options, $token) ? $token : null;
 
     // Null: the request is larger than post_max_size, it says nothing about the visitor (no event, no log)
-    if (null === $data || null !== $this->verifier->verify($this->getFormId($form), $this->getFormName($form), $this->options, $submitted))
+    $layer = null === $data ? null : $this->verifier->verify($this->getFormId($form), $this->getFormName($form), $this->options, $submitted);
+    if (null === $data || null !== $layer)
     {
-      $form->addError(new FormError($this->translator?->trans(self::ERROR_MESSAGE, [], 'validators') ?? self::ERROR_MESSAGE, self::ERROR_MESSAGE));
+      $message = AntispamLayer::RateLimit === $layer ? self::RATE_LIMIT_MESSAGE : self::ERROR_MESSAGE;
+      $form->addError(new FormError($this->translator?->trans($message, [], 'validators') ?? $message, $message));
     }
     if (\is_array($data))
     {

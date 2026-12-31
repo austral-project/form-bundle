@@ -28,6 +28,7 @@ use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -158,6 +159,8 @@ final class AustralFormType extends AbstractType
   /**
    * The layout needs the views of the children: finishView(), not buildView(). An entry of a collection also
    * gets form.vars.austral_entry, from the option "entry_vars" given by CollectionEmbedField (its position...).
+   * A field that refuses an empty value (NotBlank) is shown as required, also without its option "required": the user
+   * knows it before the form is sent. Only its view: the option also changes the choices of a select.
    *
    * {@inheritdoc}
    */
@@ -165,11 +168,34 @@ final class AustralFormType extends AbstractType
   {
     $data = $form->getData();
     $data = \is_object($data) ? $data : null;
+    foreach ($options['mapper']->getFields() as $name => $field)
+    {
+      if (isset($view->children[$name]) && self::refusesEmptyValue($field))
+      {
+        $view->children[$name]->vars['required'] = true;
+      }
+    }
     $view->vars['austral_layout'] = LayoutViewBuilder::build($options['mapper'], $view, $data);
     if (null !== $options['entry_vars'])
     {
       $view->vars['austral_entry'] = ($options['entry_vars'])($data);
     }
+  }
+
+  /**
+   * refusesEmptyValue
+   * A NotBlank of the field, for every submission: not the one of a validation group.
+   *
+   * @param Field $field
+   *
+   * @return bool
+   */
+  private static function refusesEmptyValue(Field $field): bool
+  {
+    return array_any(
+      [...$field->getConstraints(), ...(array) ($field->getOption('form_options')['constraints'] ?? [])],
+      static fn (mixed $constraint): bool => $constraint instanceof NotBlank && !$constraint->allowNull && \in_array(Constraint::DEFAULT_GROUP, $constraint->groups, true),
+    );
   }
 
   /**

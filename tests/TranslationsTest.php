@@ -59,6 +59,7 @@ final class TranslationsTest extends TestCase
       'errors.type.float',
       'errors.type.datetime',
       'errors.antispam',
+      'errors.antispam_rate_limit',
       'errors.plainPassword.regex',
       'form.errors.unique',
       'file.error.maxSize',

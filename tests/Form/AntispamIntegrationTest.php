@@ -270,6 +270,7 @@ final class AntispamIntegrationTest extends TestCase
     }
 
     self::assertSame([true, true, false], $valid);
+    self::assertSame(['errors.antispam_rate_limit'], $this->errors($form), 'The visitor has to wait longer than for the other layers.');
     self::assertSame(['rate_limit'], $this->services->layers());
   }
 

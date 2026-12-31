@@ -309,6 +309,27 @@ final class AustralFormTypeTest extends TestCase
     self::assertTrue($mapper->getField('title')?->isRequired());
   }
 
+  public function testAFieldThatRefusesAnEmptyValueIsShownAsRequired(): void
+  {
+    $fields = [
+      'title' => ['constraints' => [new NotBlank()]],
+      'content' => ['form_options' => ['constraints' => [new NotBlank()]]],
+      'summary' => ['constraints' => [new NotBlank(allowNull: true)]],
+      'code' => ['constraints' => [new NotBlank(groups: ['publish'])]],
+      'note' => [],
+    ];
+    $mapper = new FormMapper('form_austral');
+    foreach ($fields as $name => $options)
+    {
+      $mapper->add(TextLikeField::create($name, $options));
+    }
+    $form = $this->create($mapper);
+    $view = $form->createView();
+
+    self::assertSame(['title', 'content'], array_values(array_filter(array_keys($fields), static fn (string $name): bool => $view[$name]->vars['required'])));
+    self::assertFalse($form->get('title')->getConfig()->getOption('required'), 'The view only: the option is not changed.');
+  }
+
   public function testGuessedClassConstraintsAddedToTheRootForm(): void
   {
     $mapper = new FormMapper('form_austral', Article::class);

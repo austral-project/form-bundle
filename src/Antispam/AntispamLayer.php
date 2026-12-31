@@ -17,7 +17,7 @@ namespace Austral\FormBundle\Antispam;
  * Austral Antispam Layer.
  *
  * The checks of a submission, in the order of the AntispamVerifier: the first one that fails is given to the event and
- * to the log, never to the visitor.
+ * to the log. The visitor is only told about the limit of submissions (AntispamListener).
  *
  * @author Matthieu Beurel <matthieu@austral.dev>
  */
