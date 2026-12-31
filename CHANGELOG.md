@@ -12,8 +12,15 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Added
 
+- Antispam protection of the forms, without external service nor dependency other than Symfony components: option `antispam` of every Symfony form (root form only) and `FormMapper::setAntispam()` / `getAntispam()`; `false` by default (nothing changes), `true` (the default level), `low`, `medium`, `high`, or an array of settings with an optional key `level`. `low`: honeypot, minimum delay and rate limit by IP, without JavaScript; `medium` and `high`: a proof of work solved by the browser too. Optional checks of the content (`max_links`, `forbidden_words`, `disposable_domains`). A refused form has one error (`errors.antispam`, domain `validators`) and keeps the submitted values.
+- Configuration `austral_form.antispam`: default level, settings of the layers and of the levels, `secret`, `cache_pool`, `provider`, `log_level`, and `enabled` (`false`: no form is protected).
+- Route `austral_form_antispam_challenge` (`GET /_austral/form/antispam/challenge`), to import from `@AustralFormBundle/config/routes.yaml` for the levels `medium` and `high`.
+- npm package `@austral/form`, export `@austral/form/antispam`: the element `<austral-antispam>`, which solves the proof of work in a worker.
+- `AntispamProviderInterface` and `austral_form.antispam.provider`: another check than the proof of work (Turnstile, reCAPTCHA...).
+- View contract `form.vars.antispam` (child view `antispam` of the form) and theme `@AustralForm/form/antispam.html.twig`, added before the form themes of the application (blocks `austral_antispam_row`, `austral_antispam_widget`, `austral_antispam_challenge`).
+- Event `FormEvents::ANTISPAM_REJECTED` (`austral.form.antispam.rejected`, `AntispamRejectedEvent`) and Monolog channel `austral_antispam`: the refused submissions, with a masked IP and without the submitted content.
 - `CodeField` (`TextareaType` with the code editor of design-bundle, `data-code-editor`): options `language` (`null` by default: no colors) and `language_field` (the name of another field of the same form, whose value is the language). The code is not trimmed, its line endings become `\n`.
-- Messages of the automatic constraints in French and in English (domain `validators`): required value, length, type, unique value, file, password (`plainPassword`), captcha and reasons of reCAPTCHA. The keys (`errors.not_null`...) were displayed as they are.
+- Messages of the automatic constraints in French and in English (domain `validators`): required value, length, type, unique value, file, password (`plainPassword`). The keys (`errors.not_null`...) were displayed as they are.
 - `FormMapper::addDevFieldset()` and `FormMapper::DEV_FIELDSET` (`devConfig`): adds the fieldset of development (label `fieldset.dev.config`, position master, collapsed), or returns it unchanged when it exists. It is always the first root node of `getNodes()` and of `form.vars.austral_layout`, whatever its order and the moment it is added (by a listener after the other fieldsets too), the other nodes keeping their order; a fieldset added with `addFieldset('devConfig', …)` is the same fieldset. form-bundle knows no role: the caller sets its visibility (`->setVisible($isRoot)`).
 - Field option `outside`: a slot (HTML, template or Twig component, as `before` / `after`) under the box of the field, in its row (`form.vars.austral.outside`; the minimal theme renders it at the end of the row, after the errors).
 - `WysiwygField`: option `wysiwyg_options.linkSelector` (`false` by default), the button "Internal link" of the editor of design-bundle, which asks the component that offers the links to choose (the selector of the internal links of content-block-bundle) for a link inserted in the text; left out of `data-wysiwyg-options` when `false`.
@@ -43,7 +50,6 @@ correspondence between the 3.x API and the 4.0 API.
 - `NumberField` options `counter` (`bool`, `true` by default), `min`, `max` (`int`, `float` or `null`, `null` by default) and `step` (`int` or `float` greater than 0, `1` by default, whole numbers for an integer field; `max` not under `min`), exposed as `form.vars.austral.widget` (`counter`, `min`, `max`, `step`): the theme of design-bundle renders the buttons − and + around the input by default, for an integer as for a decimal number; `counter: false` for the input alone. With `auto_constraints`, `Range` of `min` / `max`.
 - `SelectField` option `enum`, `tag_choices`; `NumberField` option `integer`; `SwitchField` option `appearance`; `TimeField` option `picker`.
 - `WysiwygField` option `wysiwyg_options.tagStyles`: the CSS properties allowed per tag in the editor of design-bundle, tags => properties joined with `|` (`'tagStyles' => ['p' => 'padding-left']`), added to the defaults of the editor. Empty by default, and then left out of `data-wysiwyg-options`. `color`, `background-color`, `font-size` and `font-family` have an effect only when the matching button is in the toolbar (no button of the toolbar for now).
-- Recaptcha: the action of the token is checked (reCAPTCHA v3).
 - Minimal theme `@AustralForm/form/austral-layout.html.twig`.
 - Options `size`, `theme`, `color`, `align`, `full` and `hide_label` of the button of a `Layout\Modal` (`button` option), those of `Austral:Button` of design-bundle, `null` (the default of the button) by default; `size` and `align` limited to the values of the button.
 - Unit, integration and rendering tests, `ContainerTest`.
@@ -72,10 +78,9 @@ correspondence between the 3.x API and the 4.0 API.
 - A field that is not visible is not added to the form (as in 3.x), also when it is inside a node that is not visible.
 - `submit`, `save_before` and `save_after` are dispatched for each entry of a collection with the mapper, the form and the data of the entry (in 3.x, once with the form of the whole collection).
 - An exception thrown by a listener or by the save is no longer turned into a form status.
-- `RecaptchaValidator` uses the injected HTTP client (TLS verified) and refuses the value whenever it cannot be verified (no secret key, no token, Google unreachable, unreadable answer).
 - `UploadField` adds `File` (size, MIME types and their extensions, messages) and `Image` (when an image size is limited) itself, even without Doctrine mapping; its messages are `null` until given (`hasMaxSizeMessage()`, `hasMimeTypesMessage()`, `hasMaxSize()`, `hasImageSizes()`).
 - Explicit services, no autowiring nor autoconfiguration.
-- The dependencies used by the bundle are declared; `austral/entity-bundle`, `austral/tools-bundle` and `symfony/routing` are no longer required.
+- The dependencies used by the bundle are declared; `austral/entity-bundle` and `austral/tools-bundle` are no longer required.
 
 ### Fixed
 
@@ -95,10 +100,10 @@ correspondence between the 3.x API and the 4.0 API.
 - The default style of a choice that is not `true` was `var(color-main-20)` (missing `--`).
 - The default maximum size of an upload was `-1` when `memory_limit` is `-1`.
 - `novalidate` was set on every entry of a collection.
-- `RecaptchaValidator` disabled the TLS verification and accepted the form when it could not verify it.
 
 ### Removed
 
+- **BREAKING** `RecaptchaField`, `Validator\Recaptcha`, `Validator\RecaptchaValidator` and the messages `errors.captcha` and `recaptcha.error.*`: use the option `antispam`, or an `AntispamProviderInterface` to keep reCAPTCHA. `symfony/http-client` and `symfony/http-client-contracts` are no longer required.
 - **BREAKING** `ChoiceField`: option `direction`, constants `DIRECTION_HORIZONTAL` and `DIRECTION_VERTICAL`, key `direction` of `form.vars.austral.widget`; a `ChoiceField` is always rendered as a list of choices, the switcher is `SwitcherField`.
 - **BREAKING** `SelectField`, `EntityField` (`AbstractSelectField`): theme `THEME_CHOICE_ELEMENT` (`choiceElement`), key `direction` of the option `theme`, constants `DIRECTION_VERTICAL` and `DIRECTION_HORIZONTAL`, key `direction` of `form.vars.austral.widget`; use `SwitcherField`.
 - `FormMappers` (`austral.form.mappers`), `FormSubscriber`, `MapperElement`, `FormType` (`austral.form.type.master`), `FormTypeInterface`, the service `austral.form.mapper`.

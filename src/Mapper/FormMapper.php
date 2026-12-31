@@ -94,6 +94,13 @@ final class FormMapper
   private array $attr = [];
 
   /**
+   * Option "antispam" of the form (AntispamTypeExtension), used by the root form only.
+   *
+   * @var bool|string|array<string, mixed>
+   */
+  private bool|string|array $antispam = false;
+
+  /**
    * Actions of the form (links and buttons of the page of the form), by name.
    *
    * @var array<string, array{action: Action, position: int}>
@@ -290,6 +297,32 @@ final class FormMapper
   public function setAttr(array $attr): self
   {
     $this->attr = $attr;
+
+    return $this;
+  }
+
+  /**
+   * getAntispam
+   *
+   * @return bool|string|array<string, mixed>
+   */
+  public function getAntispam(): bool|string|array
+  {
+    return $this->antispam;
+  }
+
+  /**
+   * setAntispam
+   * Protects the form against the robots. Ignored for the entries of a collection: the whole form is protected.
+   *
+   * @param bool|string|array<string, mixed> $antispam true (default level), "low", "medium", "high", or an array of
+   *                                                   settings with an optional key "level"
+   *
+   * @return $this
+   */
+  public function setAntispam(bool|string|array $antispam): self
+  {
+    $this->antispam = $antispam;
 
     return $this;
   }

@@ -34,7 +34,8 @@ return [
 ];
 ```
 
-The bundle has no configuration. To render the forms with the minimal theme:
+The configuration is optional: it only sets the [antispam protection](#antispam-protection), off by default for every
+form. To render the forms with the minimal theme:
 
 ```yaml
 # config/packages/twig.yaml
@@ -154,7 +155,6 @@ the same page. `$formHandler` is the service `austral.form.handler`; `process()`
 | `PasswordField` | `RepeatedType`, `PasswordType` | `repeat`, `match` (Regex) |
 | `PhoneField` | `PhoneType` (`TelType`) | input `tel`; `full_field` / `country_field`: hidden fields of the international number and of the country; `default_country` |
 | `UploadField` | `FileType` | size, MIME types, image sizes, croppers |
-| `RecaptchaField` | `HiddenType` | reCAPTCHA v2 / v3, always validated |
 | `CollectionEmbedField` | `CollectionType` | entries built from a mapper, variants |
 | `SymfonyField` | any | any Symfony form type in the Austral layout |
 | `TemplateField` | — | display only: a template at its place in the layout |
@@ -307,6 +307,297 @@ A field extends `Field` (or `TextField`, `CollectionEmbedField`), sets `$symfony
 `configureOptions()`, `getSymfonyOptions()`, `getWidget()` (display data, `form.vars.austral.widget`),
 `getAutoConstraints()` and `addToForm()` (to add form listeners).
 
+## Antispam protection
+
+Any Symfony form can be protected against the robots, without external service. The protection is off by default
+(`antispam: false`). Its layers, in the order they are checked:
+
+| Layer | Refuses | `low` | `medium` | `high` |
+|-------|---------|-------|----------|--------|
+| `honeypot` | a hidden field that is filled | yes | yes | yes |
+| `token` | a form that was not displayed by the site, or too long ago (`token_ttl`) | yes | yes | yes |
+| `delay` | a form sent too soon after its display (`min_delay`) | yes | yes | yes |
+| `rate_limit` | too many submissions of an IP, by form (an IPv6 counts for its /64 network) | yes | yes | yes |
+| `content` | too many links, a forbidden word, a disposable email | when set | when set | when set |
+| `challenge` | no valid solution of the proof of work, or a solution already used | no | yes | yes, longer |
+
+`low` needs no JavaScript. `medium` and `high` need the [route](#route-of-the-challenge) and the
+[script](#script). A refused form has one error on its root, whatever the layer (`errors.antispam`, domain
+`validators`), and keeps the values typed.
+
+### Protect a form
+
+The option `antispam` exists on every form type. It is read on the root form only: it does nothing on a sub-form.
+
+```php
+final class ContactType extends AbstractType
+{
+    public function configureOptions(OptionsResolver $resolver): void
+    {
+        $resolver->setDefaults(['antispam' => true]);
+    }
+}
+```
+
+An Austral form takes it from its mapper:
+
+```php
+$mapper->setAntispam('high');
+```
+
+| Value | Protection |
+|-------|------------|
+| `false` | none (default) |
+| `true` | the level `default_level` (`medium`) |
+| `'low'`, `'medium'`, `'high'` | this level |
+| an array | the key `level` (optional), and any setting to change for this form |
+
+```php
+$mapper->setAntispam([
+    'level' => 'medium',
+    'display' => 'checkbox',
+    'min_delay' => 5,
+    'rate_limit' => ['limit' => 3, 'interval' => '1 hour'], // false: no limit
+    'content' => ['max_links' => 2],
+]);
+```
+
+The array accepts the keys of a level (`honeypot`, `delay`, `rate_limit`, `challenge`, `max_number`) and `display`,
+`min_delay`, `token_ttl`, `challenge_ttl`, `honeypot_name` and `content`. A list given in `content` replaces the one of
+the configuration. An unknown key or a value that is not valid throws.
+
+A protected form cannot have a field with the name of its honeypot, nor a field named `antispam`, `_antispam_token` or
+(with a challenge) `_antispam_solution`: it throws a `LogicException`. Give another `honeypot_name` when `website_url` is
+one of your fields.
+
+### Configuration
+
+All the keys are optional, these are the default values:
+
+```yaml
+# config/packages/austral_form.yaml
+austral_form:
+  antispam:
+    enabled: true                 # false: no form is protected, whatever its option
+    secret: ~                     # signs the tokens and the challenges; null: the secret of the application (kernel.secret)
+    cache_pool: cache.app         # Symfony cache pool of the limits and of the used challenges
+    provider: ~                   # id of a service AntispamProviderInterface; null: the proof of work
+    default_level: medium         # level of the option true: low, medium or high
+    log_level: notice             # level of the refused submissions in the channel austral_antispam
+    challenge_rate_limit:         # challenges given to an IP, all forms together
+      limit: 30
+      interval: 1 minute
+
+    # Settings of every form, that a form can change in its option
+    display: invisible            # invisible, or checkbox: the visitor ticks a box to start the proof of work
+    min_delay: 3                  # seconds between the display and the submission; less than token_ttl
+    token_ttl: 43200              # seconds during which a displayed form can be sent (12 hours)
+    challenge_ttl: 600            # seconds during which a challenge can be used, once
+    honeypot_name: website_url    # must not be the name of a field of the form
+    rate_limit:                   # submissions of an IP, by form
+      limit: 10
+      interval: 10 minutes
+    content:                      # nothing is checked by default
+      max_links: ~                # links in the whole form; null: no limit
+      forbidden_words: []         # whole words, whatever their case
+      disposable_domains: []      # domains of emails, with their subdomains
+
+    # Layers of each level; max_number: greatest number to find, the time of the proof of work
+    levels:
+      low: { honeypot: true, delay: true, rate_limit: true, challenge: false, max_number: 500000 }
+      medium: { honeypot: true, delay: true, rate_limit: true, challenge: true, max_number: 500000 }
+      high: { honeypot: true, delay: true, rate_limit: true, challenge: true, max_number: 1500000 }
+
+when@test:
+  austral_form:
+    antispam:
+      enabled: false
+```
+
+### Route of the challenge
+
+The browser asks for its proof of work at `/_austral/form/antispam/challenge` (`austral_form_antispam_challenge`).
+Import the route for the levels `medium` and `high`:
+
+```yaml
+# config/routes/austral_form.yaml
+austral_form:
+    resource: '@AustralFormBundle/config/routes.yaml'
+```
+
+It uses no session and its answer is never cached. It must stay public in the `access_control` of the application.
+
+### Script
+
+The script is the npm package `@austral/form`, installed from `vendor` and built by the project (webpack 5, Webpack
+Encore). It has no dependency.
+
+```json
+{
+  "devDependencies": {
+    "@austral/form": "file:vendor/austral/form-bundle"
+  }
+}
+```
+
+```js
+// in an entry loaded by the pages of the protected forms
+import "@austral/form/antispam";
+```
+
+It defines the element `<austral-antispam>`, rendered in the form: a form added to the page later (AJAX) starts by
+itself. The proof of work runs in a worker, as soon as the visitor uses the form (`invisible`) or ticks the box
+(`checkbox`). A form sent before the end waits, then is sent again with `requestSubmit()`. Once ticked, the box
+cannot be unticked, except after an error.
+
+A Content Security Policy with `script-src 'self'` and `connect-src 'self'` needs no other rule: nothing is inline. A
+policy that has its own `worker-src` (or `child-src`) needs `'self'` there too. The browsers refuse a worker of another
+origin: serve the build from the domain of the site.
+
+### Rendering of the protection
+
+`form(form)`, `form_end(form)` and `form_rest(form)` render the protection, with any form theme. In a form written by
+hand, choose its place with:
+
+```twig
+{% if form.antispam is defined %}{{ form_row(form.antispam) }}{% endif %}
+```
+
+`form.antispam` does not exist when the form is not protected, `enabled: false` included: keep the test.
+
+The theme `@AustralForm/form/antispam.html.twig` is added before the form themes of the application, which can replace
+its blocks:
+
+| Block | Content |
+|-------|---------|
+| `austral_antispam_row` | the widget, without label nor error |
+| `austral_antispam_widget` | token and honeypot, then the challenge when the form has one |
+| `austral_antispam_challenge` | `<austral-antispam>`: the solution, the checkbox (`checkbox`), the status, the `<noscript>` |
+
+In these blocks, `form.vars.antispam` (the variable `antispam`) is the view contract:
+
+| Key | Value |
+|-----|-------|
+| `display` | `invisible` or `checkbox` |
+| `token` | `id`, `name`, `value` |
+| `honeypot` | `id`, `name`; `null` without honeypot |
+| `solution` | `id`, `name`; `null` without challenge |
+| `provider` | variables of the provider: `challenge_url` for the proof of work; empty without challenge |
+
+The script reads, on `<austral-antispam>`, `data-display`, `data-challenge-url` and `data-token`; inside it,
+`[data-antispam-solution]` and `[data-antispam-checkbox]`. It sets `data-state`: `idle`, `running`, `verified` or `error`.
+
+The messages are in the page, in the zone `[data-antispam-status]` (`role="status"`, `aria-live="polite"`): one element
+`[data-antispam-message]` for each of `running`, `verified`, `error` and `required`, all with the attribute `hidden`. The
+script shows the one of the moment by this attribute and never changes a text: a theme renders them as it wants. They are
+translated in the domain `austral` (`form.antispam.*`, en, fr).
+
+The honeypot is hidden by the attribute `hidden` of its container, which also has the class `visually-hidden`: a
+stylesheet must not show it.
+
+### Another provider
+
+A service of the application replaces the proof of work, for example Turnstile:
+
+```php
+use Austral\FormBundle\Antispam\AntispamOptions;
+use Austral\FormBundle\Antispam\AntispamProviderInterface;
+
+final class TurnstileProvider implements AntispamProviderInterface
+{
+    public function __construct(
+        private readonly HttpClientInterface $httpClient,
+        private readonly string $siteKey,
+        private readonly string $secretKey,
+    ) {
+    }
+
+    public function getViewVars(AntispamOptions $options): array
+    {
+        return ['site_key' => $this->siteKey];
+    }
+
+    public function verify(string $form, AntispamOptions $options, string $solution, ?string $ip): bool
+    {
+        try {
+            $answer = $this->httpClient->request('POST', 'https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+                'body' => ['secret' => $this->secretKey, 'response' => $solution],
+            ])->toArray();
+        } catch (ExceptionInterface) { // Symfony\Contracts\HttpClient\Exception
+            return false;
+        }
+
+        return true === ($answer['success'] ?? null);
+    }
+}
+```
+
+```yaml
+austral_form:
+  antispam:
+    provider: App\Antispam\TurnstileProvider
+```
+
+```twig
+{# in a form theme of the application #}
+{%- block austral_antispam_challenge -%}
+  <div class="cf-turnstile" data-sitekey="{{ antispam.provider.site_key }}" data-response-field-name="{{ antispam.solution.name }}"></div>
+{%- endblock -%}
+```
+
+A theme given to a form (`{% form_theme form '...' %}`) wins over the themes of the application: when it has its own block
+`austral_antispam_challenge`, as the theme of design-bundle, give yours after it, in the list of `form_theme`.
+
+The other layers do not change. The route and the script of the bundle are not needed; the script of the service is
+loaded by the application, and its domains are added to the Content Security Policy. The solution is a text of 8192
+bytes at most.
+
+### Refused submissions
+
+Each refusal is logged in the Monolog channel `austral_antispam`, at `log_level`, and dispatches
+`austral.form.antispam.rejected`. Neither has the submitted content nor the whole IP (IPv4 without its last byte, IPv6
+without its last 8 bytes).
+
+```php
+#[AsEventListener(event: FormEvents::ANTISPAM_REJECTED)]
+public function onRejected(AntispamRejectedEvent $event): void
+{
+    $event->getForm();  // name of the form, or the block prefix of its type without name
+    $event->getLayer(); // AntispamLayer: Honeypot, Token, Delay, RateLimit, Content or Challenge
+    $event->getIp();    // masked, null when unknown
+    $event->getDate();
+}
+```
+
+```yaml
+# config/packages/monolog.yaml
+monolog:
+    handlers:
+        antispam:
+            type: rotating_file
+            path: '%kernel.logs_dir%/antispam.log'
+            level: notice
+            channels: ['austral_antispam']
+```
+
+### Limits to know
+
+- **Proxy**: behind a proxy or a load balancer, set `framework.trusted_proxies`. Otherwise every visitor has the IP of
+  the proxy, and they all share the same limits.
+- **Lock**: the limits are exact with the service `lock.factory` of FrameworkBundle, enabled by the bundle
+  (`symfony/lock`): do not disable `framework.lock`.
+- **Several servers or containers**: `cache_pool` must be shared between them (Redis...), and the store of `framework.lock`
+  too. The default store (semaphore or files) only locks its own server: simultaneous submissions could exceed a limit.
+- **Cache out of order, or null adapter**: with the proof of work, every submission is refused (`medium`, `high`) and
+  an error is logged; at `low`, nothing is limited anymore.
+- **Without JavaScript**, a form at `medium` or `high` cannot be sent; a `<noscript>` tells it. Use `low` when it must.
+- **`form.submit()`** in a script does not dispatch the event `submit`: the protection cannot wait for the solution, and
+  the submission is refused when it is not ready. Use `form.requestSubmit()`.
+- **Pages in cache**: keep the HTML of a protected form in cache for less time than `token_ttl`. After it, the first
+  submission is refused; the form displayed again has a new token.
+- **What it does not do**: it stops the mass of the robots, not a determined one that runs a browser. It replaces
+  neither the CSRF protection nor a protection against the enumeration of the accounts (login, forgotten password).
+
 ## View contract
 
 These variables are the contract between form-bundle and the themes. Their names do not change within a major
@@ -337,6 +628,9 @@ without them), added by `PhoneType` to the view.
 
 **`form.vars.austral_entry`**, on each entry of a `CollectionEmbedField`: `sortable` (position of the entry).
 
+**`form.vars.antispam`**, on the child view `antispam` of a protected form: see
+[Rendering of the protection](#rendering-of-the-protection).
+
 ## Events
 
 The names are the constants of `Austral\FormBundle\Event\FormEvents`.
@@ -349,6 +643,7 @@ The names are the constants of `Austral\FormBundle\Event\FormEvents`.
 | `austral.form.submit` | `FormHandler`, the request being handled, before the validity is read | `FormProcessEvent` |
 | `austral.form.save_before` | `FormHandler`, the form being valid, before the save | `FormProcessEvent` |
 | `austral.form.save_after` | `FormHandler`, after the save | `FormProcessEvent` |
+| `austral.form.antispam.rejected` | `AntispamVerifier`, when the antispam protection refuses a submission | `AntispamRejectedEvent` |
 
 `submit`, `save_before` and `save_after` are dispatched for the form, then for each entry of its collections,
 with the mapper, form and data of the entry. An exception thrown by a listener is not caught.
@@ -361,7 +656,8 @@ with the mapper, form and data of the entry. An exception thrown by a listener i
 | `austral.form.handler` | `FormHandler` |
 | `austral.form.constraint_guesser` | `DoctrineConstraintGuesser` (also `ConstraintGuesserInterface`) |
 
-`AustralFormType`, `PresentationTypeExtension` and `RecaptchaValidator` are registered with their tags.
+`AustralFormType`, `PhoneType`, `PresentationTypeExtension` and `AntispamTypeExtension` are registered with their tags.
+`AntispamProviderInterface` is an alias of the provider of the antispam protection.
 
 ## Documentation
 

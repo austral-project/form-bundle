@@ -56,6 +56,11 @@ final class FormEvents
    */
   public const string SAVE_AFTER = 'austral.form.save_after';
 
+  /**
+   * AntispamVerifier::verify(), a submission is refused by the antispam protection (AntispamRejectedEvent).
+   */
+  public const string ANTISPAM_REJECTED = 'austral.form.antispam.rejected';
+
   private function __construct()
   {
   }

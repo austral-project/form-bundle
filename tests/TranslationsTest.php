@@ -19,8 +19,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * The messages of the constraints (domain validators): the same keys in English and in French, the keys used by the
- * code present.
+ * The messages of the constraints (domain validators) and the texts of the antispam protection (domain austral): the
+ * same keys in English and in French, the keys used by the code present.
  */
 #[CoversNothing]
 final class TranslationsTest extends TestCase
@@ -34,7 +34,10 @@ final class TranslationsTest extends TestCase
    */
   public function testTheSameKeysInEveryLanguage(): void
   {
-    self::assertSame(array_keys($this->messages('en')), array_keys($this->messages('fr')));
+    foreach (['validators', 'austral'] as $domain)
+    {
+      self::assertSame(array_keys($this->messages('en', $domain)), array_keys($this->messages('fr', $domain)), $domain);
+    }
   }
 
   /**
@@ -55,21 +58,12 @@ final class TranslationsTest extends TestCase
       'errors.type.integer',
       'errors.type.float',
       'errors.type.datetime',
-      'errors.captcha',
+      'errors.antispam',
       'errors.plainPassword.regex',
       'form.errors.unique',
       'file.error.maxSize',
       'file.error.mimeTypes',
       'field.error.plainPassword.repeat',
-      'recaptcha.error.missing-input-secret',
-      'recaptcha.error.invalid-input-secret',
-      'recaptcha.error.missing-input-response',
-      'recaptcha.error.invalid-input-response',
-      'recaptcha.error.bad-request',
-      'recaptcha.error.timeout-or-duplicate',
-      'recaptcha.error.unavailable',
-      'recaptcha.error.action-mismatch',
-      'recaptcha.error.bot-detected',
     ] as $key)
     {
       yield $key => [$key];
@@ -93,6 +87,22 @@ final class TranslationsTest extends TestCase
   }
 
   /**
+   * The template of the antispam protection uses every text of the domain austral, and no other one.
+   *
+   * @return void
+   */
+  public function testTheTextsOfTheAntispamTemplate(): void
+  {
+    preg_match_all("/'([^']+)'\\|trans\\(\\{\\}, 'austral'\\)/", (string) file_get_contents(__DIR__.'/../templates/form/antispam.html.twig'), $matches);
+
+    self::assertEqualsCanonicalizing(array_keys($this->messages('en', 'austral')), array_values(array_unique($matches[1])));
+    foreach (['en', 'fr'] as $language)
+    {
+      self::assertNotContains('', array_map(trim(...), $this->messages($language, 'austral')), $language);
+    }
+  }
+
+  /**
    * The parameters given by the code are in the text.
    *
    * @return iterable<string, array{string, list<string>}>
@@ -100,7 +110,6 @@ final class TranslationsTest extends TestCase
   public static function parameters(): iterable
   {
     yield 'errors.length.max' => ['errors.length.max', ['{{ limit }}']];
-    yield 'errors.captcha' => ['errors.captcha', ['{{ reason }}']];
     yield 'file.error.maxSize' => ['file.error.maxSize', ['{{ size }}', '{{ limit }}', '{{ suffix }}']];
   }
 
@@ -128,12 +137,13 @@ final class TranslationsTest extends TestCase
    * The messages of a language by key, sorted by key.
    *
    * @param string $language
+   * @param string $domain
    *
    * @return array<string, string>
    */
-  private function messages(string $language): array
+  private function messages(string $language, string $domain = 'validators'): array
   {
-    $file = self::TRANSLATIONS."/validators.{$language}.yaml";
+    $file = self::TRANSLATIONS."/{$domain}.{$language}.yaml";
     self::assertFileExists($file);
     $values = Yaml::parseFile($file);
     self::assertIsArray($values);

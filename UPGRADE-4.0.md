@@ -215,7 +215,7 @@ Options and methods of the fields:
 | `TimeField` | `clockpicker-options`, `data-clockpicker`, class `timepicker-ui-input` | `timepicker_options` (`language`, `choicesEnabled`, `visible`), `data-timepicker`; `with_seconds` when `choicesEnabled` has `seconds` |
 | `PasswordField` | `pregMatch()`, `getClassFieldSubType()` | `getMatch()`, `form.vars.austral.widget.type_class` |
 | `TemplateField` | `getVars()`, `setVars()` | `getTemplateVars()`, `setTemplateVars()` |
-| `RecaptchaField` | `secretKey`, `publicKey`, `getSecretKey()`, `getScoreLimit()`, `getScoreMessage()` | `secret_key`, `public_key` (required), `getRecaptchaConstraint()` |
+| `RecaptchaField` | the whole field | removed: option `antispam` of the form (see [Recaptcha](#recaptcha)) |
 
 The switcher (radios side by side) is a field of its own, `SwitcherField`, with the choices and the colors of
 `ChoiceField`, a `theme` (`THEME_SOLID` by default, `THEME_SOFT`, `THEME_UNDERLINE`) and a `switcher_size`
@@ -357,8 +357,51 @@ namespace `@AustralForm` does not change.
 
 ### Recaptcha
 
-`RecaptchaValidator` no longer looks for the field in the request: the `Recaptcha` constraint carries the secret
-key, the action and the score limit (set by `RecaptchaField`). The value is now refused when it cannot be
-verified (no secret key, no token, Google unreachable, unreadable answer) and when the action of a v3 token is
-not the action of the field. Translate the new reasons in the `validators` domain:
-`recaptcha.error.missing-input-secret`, `recaptcha.error.unavailable`, `recaptcha.error.action-mismatch`.
+`RecaptchaField`, `Validator\Recaptcha` and `Validator\RecaptchaValidator` are removed, without alias. The protection
+against the robots is now an option of the form, without external service (see *Antispam protection* in the README).
+
+Before:
+
+```php
+$formMapper->add(RecaptchaField::create([
+    'secretKey' => $secretKey,
+    'publicKey' => $publicKey,
+    'action' => 'contact',
+]));
+```
+
+After:
+
+```php
+$mapper->setAntispam(true);
+```
+
+A Symfony form that is not an Austral form has the same protection with its option `antispam`:
+
+```php
+$form = $formFactory->create(ContactType::class, $contact, ['antispam' => true]);
+```
+
+With `true` (level `medium`), import the route and the script:
+
+```yaml
+# config/routes/austral_form.yaml
+austral_form:
+    resource: '@AustralFormBundle/config/routes.yaml'
+```
+
+```js
+// package.json: "@austral/form": "file:vendor/austral/form-bundle"
+import "@austral/form/antispam";
+```
+
+Then remove from the project:
+
+- the script of Google, its keys, and its domains in the Content Security Policy;
+- the constraint `Recaptcha` and the field `_g-recaptcha-response` of the templates;
+- the translations of `errors.captcha` and `recaptcha.error.*` (domain `validators`), which no longer exist. The new
+  message is `errors.antispam`, in the same domain.
+
+To keep reCAPTCHA, or to use Turnstile, implement `AntispamProviderInterface` and give its service in
+`austral_form.antispam.provider`. form-bundle does not require `symfony/http-client`: require it in your project if you
+use it.

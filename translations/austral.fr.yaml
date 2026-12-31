@@ -1,0 +1,10 @@
+# Textes de la protection anti-spam des formulaires (domaine austral).
+form:
+  antispam:
+    checkbox:                                   Je ne suis pas un robot
+    honeypot:                                   Laissez ce champ vide
+    running:                                    Vérification anti-robot en cours…
+    verified:                                   Vérification anti-robot terminée.
+    error:                                      La vérification anti-robot a échoué. Merci de réessayer.
+    required:                                   Cochez cette case pour envoyer le formulaire.
+    noscript:                                   "Ce formulaire vérifie que vous n'êtes pas un robot : activez JavaScript pour l'envoyer."

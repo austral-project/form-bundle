@@ -1,0 +1,10 @@
+# Texts of the antispam protection of the forms (domain austral).
+form:
+  antispam:
+    checkbox:                                   I am not a robot
+    honeypot:                                   Leave this field empty
+    running:                                    Anti-robot check in progress…
+    verified:                                   Anti-robot check done.
+    error:                                      The anti-robot check failed. Please try again.
+    required:                                   Tick this box to send the form.
+    noscript:                                   "This form checks that you are not a robot: turn on JavaScript to send it."

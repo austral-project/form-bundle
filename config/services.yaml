@@ -46,11 +46,62 @@ services:
     alias: Austral\FormBundle\Handler\FormHandler
     public: true
 
-##### Validator
-  Austral\FormBundle\Validator\RecaptchaValidator:
+##### Antispam (austral_form.antispam.cache_pool and AntispamProviderInterface are aliases of AustralFormExtension)
+  Austral\FormBundle\Antispam\AntispamOptionsResolver:
     arguments:
-      $httpClient: '@http_client'
+      $enabled: '%austral_form.antispam.enabled%'
+      $defaultLevel: '%austral_form.antispam.default_level%'
+      $levels: '%austral_form.antispam.levels%'
+      $settings: '%austral_form.antispam.settings%'
+
+  Austral\FormBundle\Antispam\AntispamSigner:
+    arguments:
+      $secret: '%austral_form.antispam.secret%'
+      $clock: '@?clock'
+
+  Austral\FormBundle\Antispam\AntispamLimiter:
+    arguments:
+      $cache: '@austral_form.antispam.cache_pool'
+      $lockFactory: '@lock.factory'
+
+  Austral\FormBundle\Antispam\AntispamContentChecker: ~
+
+  Austral\FormBundle\Antispam\ProofOfWorkProvider:
+    arguments:
+      $signer: '@Austral\FormBundle\Antispam\AntispamSigner'
+      $cache: '@austral_form.antispam.cache_pool'
+      $urlGenerator: '@?router'
+      $logger: '@?logger'
+    tags:
+      - { name: monolog.logger, channel: austral_antispam }
+
+  Austral\FormBundle\Antispam\AntispamVerifier:
+    arguments:
+      $signer: '@Austral\FormBundle\Antispam\AntispamSigner'
+      $limiter: '@Austral\FormBundle\Antispam\AntispamLimiter'
+      $contentChecker: '@Austral\FormBundle\Antispam\AntispamContentChecker'
+      $provider: '@Austral\FormBundle\Antispam\AntispamProviderInterface'
       $requestStack: '@request_stack'
+      $dispatcher: '@event_dispatcher'
+      $logLevel: '%austral_form.antispam.log_level%'
+      $logger: '@?logger'
+    tags:
+      - { name: monolog.logger, channel: austral_antispam }
+
+  Austral\FormBundle\Form\Extension\AntispamTypeExtension:
+    arguments:
+      $optionsResolver: '@Austral\FormBundle\Antispam\AntispamOptionsResolver'
+      $verifier: '@Austral\FormBundle\Antispam\AntispamVerifier'
+      $provider: '@Austral\FormBundle\Antispam\AntispamProviderInterface'
       $translator: '@?translator'
     tags:
-      - { name: validator.constraint_validator }
+      - { name: form.type_extension }
+
+  Austral\FormBundle\Controller\AntispamChallengeController:
+    arguments:
+      $signer: '@Austral\FormBundle\Antispam\AntispamSigner'
+      $limiter: '@Austral\FormBundle\Antispam\AntispamLimiter'
+      $provider: '@Austral\FormBundle\Antispam\ProofOfWorkProvider'
+      $rateLimit: '%austral_form.antispam.challenge_rate_limit%'
+    tags:
+      - { name: controller.service_arguments }

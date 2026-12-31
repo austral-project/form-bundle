@@ -1,0 +1,5 @@
+{# Theme of an application with its own provider: only the challenge is replaced. #}
+{%- block austral_antispam_challenge -%}
+  <div data-site-key="{{ antispam.provider.site_key }}"></div>
+  <input type="hidden" id="{{ antispam.solution.id }}" name="{{ antispam.solution.name }}" value="">
+{%- endblock austral_antispam_challenge -%}

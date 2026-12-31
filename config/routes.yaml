@@ -1,0 +1,10 @@
+# Challenge of the antispam protection of the forms (levels medium and high). Import it in the application:
+#
+#   # config/routes/austral_form.yaml
+#   austral_form:
+#     resource: '@AustralFormBundle/config/routes.yaml'
+
+austral_form_antispam_challenge:
+  path: /_austral/form/antispam/challenge
+  controller: Austral\FormBundle\Controller\AntispamChallengeController
+  methods: [GET]

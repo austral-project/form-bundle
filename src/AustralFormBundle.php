@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace Austral\FormBundle;
 
+use Austral\FormBundle\DependencyInjection\Compiler\AntispamSecretPass;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\HttpKernel\Bundle\Bundle;
 
 /**
@@ -25,6 +27,15 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
  */
 class AustralFormBundle extends Bundle
 {
+  /**
+   * {@inheritDoc}
+   */
+  public function build(ContainerBuilder $container): void
+  {
+    parent::build($container);
+    $container->addCompilerPass(new AntispamSecretPass());
+  }
+
   /**
    * {@inheritDoc}
    */

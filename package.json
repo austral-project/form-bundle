@@ -1,0 +1,32 @@
+{
+  "name": "@austral/form",
+  "version": "4.0.0",
+  "description": "Scripts of the Austral forms: antispam protection (proof of work), built by the project with Webpack Encore.",
+  "license": "MIT",
+  "author": {
+    "name": "Matthieu Beurel",
+    "email": "matthieu@austral.dev",
+    "url": "https://austral.dev"
+  },
+  "homepage": "https://austral.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/austral-project/form-bundle.git"
+  },
+  "bugs": {
+    "url": "https://github.com/austral-project/form-bundle/issues"
+  },
+  "private": false,
+  "exports": {
+    "./antispam": "./assets/antispam/index.js"
+  },
+  "files": [
+    "assets",
+    "LICENSE",
+    "README.md"
+  ],
+  "browserslist": [
+    "defaults",
+    "not dead"
+  ]
+}

@@ -1,0 +1,67 @@
+{#
+ # This file is part of the Austral Form Bundle package.
+ #
+ # (c) Austral <support@austral.dev>
+ #
+ # For the full copyright and license information, please view the LICENSE
+ # file that was distributed with this source code.
+ #}
+{#
+ # Fields of the antispam protection (form.antispam, see AntispamTypeExtension for form.vars.antispam). AustralFormExtension
+ # adds this theme before the themes of the application: a theme replaces the challenge with its own block
+ # "austral_antispam_challenge" (another provider: the solution goes in a field named antispam.solution.name), or the whole
+ # widget with "austral_antispam_widget". Semantic HTML, no style and no script: a strict Content Security Policy accepts it.
+ #
+ # The honeypot is hidden by the attribute "hidden" of its container (style of the browser, no stylesheet needed), and by
+ # the class "visually-hidden" when a stylesheet displays the hidden elements again. aria-hidden, tabindex and autocomplete
+ # keep it away from the screen readers, the keyboard and the automatic filling.
+ #
+ # What <austral-antispam> (assets/antispam) reads: the attributes data-*, the field [data-antispam-solution] and the
+ # optional checkbox [data-antispam-checkbox]. It sets data-state, and shows one [data-antispam-message] at a time (running,
+ # verified, error, required) by its attribute "hidden": all are hidden at first, in a zone read by the screen readers.
+ #}
+
+{%- block austral_antispam_row -%}
+  {{- form_widget(form) -}}
+{%- endblock austral_antispam_row -%}
+
+{%- block austral_antispam_widget -%}
+  <input type="hidden" id="{{ antispam.token.id }}" name="{{ antispam.token.name }}" value="{{ antispam.token.value }}" autocomplete="off">
+  {%- if antispam.honeypot is not null -%}
+    <div class="visually-hidden" hidden aria-hidden="true">
+      <label for="{{ antispam.honeypot.id }}">{{ 'form.antispam.honeypot'|trans({}, 'austral') }}</label>
+      <input type="text" id="{{ antispam.honeypot.id }}" name="{{ antispam.honeypot.name }}" value="" tabindex="-1" autocomplete="off">
+    </div>
+  {%- endif -%}
+  {%- if antispam.solution is not null -%}
+    {{- block('austral_antispam_challenge') -}}
+  {%- endif -%}
+{%- endblock austral_antispam_widget -%}
+
+{# Proof of work: the block to replace with another provider (Turnstile...) #}
+{%- block austral_antispam_challenge -%}
+  <austral-antispam
+    id="{{ id }}"
+    data-state="idle"
+    data-display="{{ antispam.display }}"
+    data-challenge-url="{{ antispam.provider.challenge_url }}"
+    data-token="{{ antispam.token.value }}"
+  >
+    <input type="hidden" id="{{ antispam.solution.id }}" name="{{ antispam.solution.name }}" value="" autocomplete="off" data-antispam-solution>
+    {%- if antispam.display == 'checkbox' -%}
+      <input type="checkbox" id="{{ id }}_checkbox" aria-describedby="{{ id }}_status" autocomplete="off" data-antispam-checkbox>
+      <label for="{{ id }}_checkbox">{{ 'form.antispam.checkbox'|trans({}, 'austral') }}</label>
+    {%- endif -%}
+    <span id="{{ id }}_status" role="status" aria-live="polite" data-antispam-status>
+      {%- for message, text in {
+        running: 'form.antispam.running'|trans({}, 'austral'),
+        verified: 'form.antispam.verified'|trans({}, 'austral'),
+        error: 'form.antispam.error'|trans({}, 'austral'),
+        required: 'form.antispam.required'|trans({}, 'austral'),
+      } -%}
+        <span data-antispam-message="{{ message }}" hidden>{{ text }}</span>
+      {%- endfor -%}
+    </span>
+    <noscript>{{ 'form.antispam.noscript'|trans({}, 'austral') }}</noscript>
+  </austral-antispam>
+{%- endblock austral_antispam_challenge -%}

@@ -80,6 +80,7 @@ final class AustralFormType extends AbstractType
       // a form of its own gets FormMapper::DEFAULT_TRANSLATION_DOMAIN (buildView())
       'translation_domain' => static fn (Options $options): ?string => $options['mapper']->hasTranslationDomain() ? $options['mapper']->getTranslationDomain() : null,
       'validation_groups' => static fn (Options $options): ?array => $options['mapper']->getValidationGroups(),
+      'antispam' => static fn (Options $options): bool|string|array => $options['mapper']->getAntispam(),
     ]);
     $resolver->setDefault('entry_vars', null);
     $resolver->setAllowedTypes('entry_vars', ['null', \Closure::class]);
