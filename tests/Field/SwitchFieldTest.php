@@ -27,7 +27,7 @@ final class SwitchFieldTest extends TestCase
     $field = SwitchField::create('isPublished');
 
     self::assertSame(CheckboxType::class, $field->getSymfonyType());
-    self::assertSame(['autocomplete' => 'off'], $field->getSymfonyOptions()['attr']);
+    self::assertSame([], $field->getSymfonyOptions()['attr']);
     self::assertSame([
       'appearance' => SwitchField::APPEARANCE_SWITCH,
       'style' => '',
@@ -43,11 +43,6 @@ final class SwitchFieldTest extends TestCase
     self::assertFalse($field->getSymfonyOptions()['required']);
     self::assertCount(1, array_filter($field->getSymfonyOptions()['constraints'], static fn (object $constraint): bool => $constraint instanceof NotNull), 'The constraint stays.');
     self::assertTrue(SwitchField::create('isPublished', ['form_options' => ['required' => true]])->getSymfonyOptions()['required'], 'form_options can set it.');
-  }
-
-  public function testAutocompleteCanBeChanged(): void
-  {
-    self::assertSame('on', SwitchField::create('isPublished', ['attr' => ['autocomplete' => 'on']])->getSymfonyOptions()['attr']['autocomplete']);
   }
 
   public function testWidget(): void

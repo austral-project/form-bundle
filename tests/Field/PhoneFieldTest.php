@@ -60,7 +60,7 @@ final class PhoneFieldTest extends TestCase
     $hidden = $field->getHiddenFields();
 
     self::assertSame($getter, $hidden['phoneFull']['getter']);
-    self::assertSame(['data-x' => '1', 'autocomplete' => 'off'], $hidden['phoneFull']['attr']);
+    self::assertSame(['data-x' => '1'], $hidden['phoneFull']['attr']);
     self::assertFalse($hidden['phoneFull']['required']);
     self::assertFalse($hidden['phoneFull']['error_bubbling'], 'Its errors are shown in the row of the field.');
     self::assertFalse($hidden['phoneCountry']['mapped'], '"mapped" follows the field.');

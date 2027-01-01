@@ -22,6 +22,8 @@ use Austral\FormBundle\Mapper\FormMapper;
 use Austral\FormBundle\View\LayoutViewBuilder;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\Form\FormErrorIterator;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\OptionsResolver\Options;
@@ -29,6 +31,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\NotNull;
+use Symfony\Component\Validator\ConstraintViolationInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -170,9 +174,17 @@ final class AustralFormType extends AbstractType
     $data = \is_object($data) ? $data : null;
     foreach ($options['mapper']->getFields() as $name => $field)
     {
-      if (isset($view->children[$name]) && self::refusesEmptyValue($field))
+      if (!isset($view->children[$name]))
+      {
+        continue;
+      }
+      if (self::refusesEmptyValue($field))
       {
         $view->children[$name]->vars['required'] = true;
+      }
+      if (isset($view->children[$name]->vars['errors']) && $form->has($name))
+      {
+        $view->children[$name]->vars['errors'] = self::withoutSecondEmptyError($form->get($name));
       }
     }
     $view->vars['austral_layout'] = LayoutViewBuilder::build($options['mapper'], $view, $data);
@@ -196,6 +208,27 @@ final class AustralFormType extends AbstractType
       [...$field->getConstraints(), ...(array) ($field->getOption('form_options')['constraints'] ?? [])],
       static fn (mixed $constraint): bool => $constraint instanceof NotBlank && !$constraint->allowNull && \in_array(Constraint::DEFAULT_GROUP, $constraint->groups, true),
     );
+  }
+
+  /**
+   * withoutSecondEmptyError
+   * The errors of a field shown in the page: an empty value refused by a NotBlank (of the field or of its entity) and by
+   * the NotNull deduced from its column has one message, not two. The errors of the form are unchanged.
+   *
+   * @param FormInterface<mixed> $form
+   *
+   * @return FormErrorIterator<FormError>
+   */
+  private static function withoutSecondEmptyError(FormInterface $form): FormErrorIterator
+  {
+    $code = static fn (FormError $error): ?string => $error->getCause() instanceof ConstraintViolationInterface ? $error->getCause()->getCode() : null;
+    $errors = iterator_to_array($form->getErrors(), false);
+    if (array_any($errors, static fn (FormError $error): bool => NotBlank::IS_BLANK_ERROR === $code($error)))
+    {
+      $errors = array_values(array_filter($errors, static fn (FormError $error): bool => NotNull::IS_NULL_ERROR !== $code($error)));
+    }
+
+    return new FormErrorIterator($form, $errors);
   }
 
   /**

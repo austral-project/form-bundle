@@ -340,6 +340,19 @@ final class AustralFormTypeTest extends TestCase
     self::assertSame([NotNull::class, NotBlank::class], self::classes($constraints));
   }
 
+  public function testAnEmptyFieldShowsOneMessage(): void
+  {
+    $mapper = new FormMapper('form_austral', Article::class)
+      ->add(TextLikeField::create('title', ['required' => true])->addConstraint(new NotBlank()));
+    $form = $this->create($mapper, new Article());
+    $form->submit(['title' => '']);
+
+    self::assertCount(2, $form->get('title')->getErrors(), 'NotBlank, then the NotNull deduced.');
+    $errors = iterator_to_array($form->createView()->children['title']->vars['errors'], false);
+    self::assertCount(1, $errors);
+    self::assertSame(new NotBlank()->message, $errors[0]->getMessageTemplate());
+  }
+
   public function testSubmitAndValidation(): void
   {
     $mapper = new FormMapper('form_austral', Article::class)

@@ -373,17 +373,6 @@ final class UploadField extends Field
   /**
    * {@inheritdoc}
    */
-  public function getSymfonyOptions(): array
-  {
-    $options = parent::getSymfonyOptions();
-    $options['attr'] += ['autocomplete' => 'off'];
-
-    return $options;
-  }
-
-  /**
-   * {@inheritdoc}
-   */
   protected function getWidget(): array
   {
     return [

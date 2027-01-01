@@ -89,7 +89,7 @@ final class FieldsIntegrationTest extends TestCase
     self::assertSame('textField', $view['name']->vars['austral']['field_class']);
     self::assertSame('middle', $view['description']->vars['attr']['class']);
     self::assertSame(SwitchField::APPEARANCE_CHECKBOX, $view['enabled']->vars['austral']['widget']['appearance']);
-    self::assertSame('off', $view['enabled']->vars['attr']['autocomplete']);
+    self::assertArrayNotHasKey('autocomplete', $view['enabled']->vars['attr']);
     self::assertContains('hidden', $view['reference']->vars['block_prefixes']);
   }
 

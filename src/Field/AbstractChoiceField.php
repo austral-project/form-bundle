@@ -130,14 +130,12 @@ abstract class AbstractChoiceField extends Field
   public function getSymfonyOptions(): array
   {
     $options = parent::getSymfonyOptions();
-    $autocomplete = $options['attr']['autocomplete'] ?? 'off';
     $options += [
       'choices' => $this->getChoices(),
       'expanded' => true,
       'placeholder' => false,
       'choice_attr' => static fn (mixed $value, string|int $label): array => [
         'class' => 'field_'.u(str_replace('.', ' ', strtolower((string) $label)))->snake()->toString(),
-        'autocomplete' => $autocomplete,
       ],
     ];
 

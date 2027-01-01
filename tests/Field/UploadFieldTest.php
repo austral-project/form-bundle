@@ -28,7 +28,7 @@ final class UploadFieldTest extends TestCase
     $field = UploadField::create('image');
 
     self::assertSame(FileType::class, $field->getSymfonyType());
-    self::assertSame('off', $field->getSymfonyOptions()['attr']['autocomplete']);
+    self::assertArrayNotHasKey('autocomplete', $field->getSymfonyOptions()['attr']);
     self::assertSame(UploadField::BLOCK_SIZE_DETAIL, $field->getBlockSize());
     self::assertSame('file.error.maxSize', $field->getMaxSizeMessage());
     self::assertSame('file.error.mimeTypes', $field->getMimeTypesMessage());

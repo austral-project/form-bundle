@@ -85,6 +85,8 @@ correspondence between the 3.x API and the 4.0 API.
 
 ### Fixed
 
+- No `autocomplete` on the checkboxes, the radios, the files and the hidden inputs (`SwitchField`, `SwitcherField`, `ChoiceField`, `UploadField`, hidden fields of `PhoneField`): HTML does not allow it (RGAA 8.2). To keep a browser from putting back their former state, `autocomplete="off"` goes on the form.
+- An empty field refused by a `NotBlank` and by the `NotNull` deduced from its column shows one message, not two; the errors of the form are unchanged.
 - The default pictos of `DateField` and `TimeField` are `austral-picto/calendar` and `austral-picto/clock`, the names of the pictos of the design system (were `austral-picto-calendar`, `austral-picto-clock`).
 - Emptying a required field (text, number, date, choice) of an entity whose setter refuses `null` (`setTitle(string $title)` of `make:entity`) gave an error 500 instead of the message `errors.not_null`: the `null` is not written in the object, the field has its error.
 - Emptying a required text of the translation of an entity gave an error 500 of the database.

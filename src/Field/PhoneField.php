@@ -254,7 +254,6 @@ final class PhoneField extends Field
       'mapped' => $this->options['mapped'],
       'error_bubbling' => false,
     ];
-    $options['attr'] = ($options['attr'] ?? []) + ['autocomplete' => 'off'];
     if ($this->options['auto_constraints'])
     {
       $options['constraints'] = array_merge($options['constraints'] ?? [], [new Regex(pattern: $pattern, message: $message)]);

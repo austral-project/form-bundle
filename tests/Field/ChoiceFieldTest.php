@@ -30,7 +30,7 @@ final class ChoiceFieldTest extends TestCase
     self::assertTrue($options['expanded']);
     self::assertFalse($options['multiple']);
     self::assertFalse($options['placeholder']);
-    self::assertSame(['class' => 'field_choices_yes', 'autocomplete' => 'off'], $options['choice_attr'](true, 'choices.yes'));
+    self::assertSame(['class' => 'field_choices_yes'], $options['choice_attr'](true, 'choices.yes'));
   }
 
   public function testCheckboxes(): void
